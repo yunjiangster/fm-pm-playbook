@@ -1,0 +1,611 @@
+/* ==========================================================================
+   Foundation Model Principal PM Playbook — Content & Scenario Data
+   ========================================================================== */
+
+const STAGE_GATES = [
+  {
+    num: "GATE 0 · M1",
+    title: "Data & Eval Contract",
+    desc: "Unified event schema signed off; counterfactual offline eval harness live; GPU quota locked."
+  },
+  {
+    num: "GATE 1 · M3",
+    title: "Scaling Law Pilot",
+    desc: "10% data pilot proves log-linear loss drop + beats legacy embeddings on offline Recall/NDCG."
+  },
+  {
+    num: "GATE 2 · M5",
+    title: "Shadow Serving & P99",
+    desc: "Distilled student hits <40ms P99 in dark traffic; Ads shadow auction shows <0.3% ECE drift."
+  },
+  {
+    num: "GATE 3 · M6",
+    title: "1% Canary & Guardrails",
+    desc: "Live 1% A/B verifies zero Sev-1 regressions on Latency, Zero-Result Rate, and OOS clicks."
+  },
+  {
+    num: "GATE 4 · M7",
+    title: "10% Cross-Domain Ramp",
+    desc: "Stat-sig GMV + Ad RPM lift validated against 2% global holdout; GPU COGS within ROI budget."
+  },
+  {
+    num: "GATE 5 · M9",
+    title: "100% GA & Deprecation",
+    desc: "Full traffic cutover before Holiday Freeze; legacy model retirement schedule locked."
+  }
+];
+
+const ALIGNMENT_CONFLICTS = [
+  {
+    id: "ads-calibration",
+    title: "Shared Backbone Update Breaks Ads Auction Calibration",
+    tags: "Ads (WMC) vs. Central FM Platform",
+    severity: "Critical · Revenue Risk",
+    cause:
+      "When the central FM team retrains the shared user/item trunk, output logit distributions shift slightly. Search and RecSys only care about rank order (NDCG), so they look great — but Sponsored Ads relies on exact calibrated probabilities (pCTR × Bid) to price second-price/VCG auctions. Even a +3% systematic over-prediction causes advertisers to overpay and triggers churn.",
+    impact:
+      "Potential $10M–$30M quarterly advertiser budget pullback, ROAS drops, and immediate VP of Walmart Connect escalation.",
+    resolution:
+      "Enforce the 'Shared Trunk, Sovereign Heads' contract: (1) Freeze shared backbone versions on a predictable quarterly cadence; (2) Require every domain to maintain an isolated post-hoc calibration layer (isotonic regression / Platt scaling) retrained on fresh domain logs; (3) Gate every FM release on an automated Shadow Auction Replay verifying Expected Calibration Error (ECE) < 0.3%."
+  },
+  {
+    id: "search-exact-match",
+    title: "FM Semantic Fuzziness Dilutes Exact-Match Search Queries",
+    tags: "Search vs. RecSys Semantics",
+    severity: "High · Conversion Risk",
+    cause:
+      "Behavioral Foundation Models excel at semantic similarity ('organic milk' ≈ 'almond milk' ≈ 'oat milk'). In RecSys discovery feeds, that's a feature. In Search, if a shopper types 'Tide Pods 42ct Free & Gentle' and the FM retrieves scented Gain Pods because users co-browse them, precision collapses and shoppers bounce.",
+    impact:
+      "Drop in Search-to-Order rate on high-intent head/navigational queries, angry merchandising partners, and brand-compliance complaints.",
+    resolution:
+      "Use Query Intent Routing: keep lexical/exact-attribute constraints (BM25 + structured SKU filters for size/brand/dietary) as hard guardrails for navigational queries, and unleash the Foundation Model on broad, long-tail, and zero-result queries ('easy weeknight keto dinner', 'patio setup under $200') where semantic recall drives +15–25% lift."
+  },
+  {
+    id: "grocery-vs-gm",
+    title: "7-Day Grocery Replenishment vs. 3-Year General Merchandise",
+    tags: "RecSys Omnichannel Horizon Tension",
+    severity: "High · LTV & Diversity Risk",
+    cause:
+      "Walmart's unique omnichannel reality mixes high-frequency weekly grocery trips (bananas, milk, paper towels) with low-frequency durable goods (65-inch TVs, strollers). A naive sequential FM trained on raw next-item prediction over-indexes on bananas because they appear 50x more often than TVs.",
+    impact:
+      "Homepage feeds turn into boring grocery lists; high-margin General Merchandise discovery stalls.",
+    resolution:
+      "Design multi-horizon training objectives & explicit task tokens: condition the FM on surface context ([GROCERY_REORDER] vs. [GM_DISCOVERY] vs. [CROSS_SELL]) and apply inverse-frequency / margin-aware loss weighting so high-margin durable discovery isn't drowned out by weekly staples."
+  },
+  {
+    id: "ad-load-cannibalization",
+    title: "Ads Wants More Sponsored Slots vs. Organic Search/RecSys Trust",
+    tags: "Sponsored Ads vs. Organic Experience",
+    severity: "Critical · Executive P&L Tug-of-War",
+    cause:
+      "Sponsored Ads delivers ~70%+ contribution margin vs. ~3–8% on retail grocery. In the short term, pushing more Sponsored Products into top Search and RecSys slots boosts quarterly profit — until shoppers notice irrelevant ads, stop clicking, and churn to competitors.",
+    impact:
+      "Short-term Ad RPM spikes while 90-day customer retention and organic conversion silently erode.",
+    resolution:
+      "Move from fixed slot quotas to Whole-Page Optimization (WPO) powered by the unified FM: score organic and sponsored items in a shared utility function (Expected Retail Margin + Ad Bid × pCTR − Relevance Disutility Penalty), governed by a 2% Global Long-Term Holdout co-owned by Search, RecSys, and Ads VPs."
+  },
+  {
+    id: "privacy-data-wall",
+    title: "Cross-Domain Data Sharing vs. Advertiser & Privacy Walls",
+    tags: "Ads Legal / Clean Room vs. Unified Pre-Training",
+    severity: "High · Compliance Blocker",
+    cause:
+      "Pre-training a single Foundation Model on Search queries, Store receipts, and Ads impressions yields massive transfer learning — but advertiser-specific campaign data, pharmacy/health purchases, and clean-room cohorts have strict contractual and regulatory walls.",
+    impact:
+      "Late-stage Legal stop-ship 2 weeks before launch, forcing an expensive full model re-training from scratch (3+ months lost).",
+    resolution:
+      "Run Privacy & Data-Lineage Architecture Review at Gate 0 (Month 1). Exclude sensitive categories (OTC/Pharmacy/PII) at the tokenizer ingestion layer, enforce strict tenant isolation for proprietary advertiser signals (only allowed inside the Ads fine-tuned adapter, never baked into the shared trunk), and document data provenance for Legal sign-off."
+  }
+];
+
+const STAKEHOLDERS = [
+  {
+    id: "vp-search",
+    avatar: "🔍",
+    role: "VP of Search",
+    org: "Core E-Commerce Discovery",
+    power: "High Power · High Interest",
+    keepsUp: "P99 latency spikes during peak traffic, zero-result rate on long-tail queries, and losing control of their ranking roadmap.",
+    objection: "\"My team already has a battle-tested GBDT + BERT stack at 35ms P99. Your Foundation Model is slower, opaque, and will derail my Q3 OKRs.\"",
+    pitch: "\"We aren't ripping out your stack in Q3. In Week 6, we drop a 128-dim pre-computed FM embedding into your existing GBDT for long-tail queries only — zero P99 risk, +0.4% Search conversion upside, and your team keeps full ownership of the L3 ranker and exact-match guardrails.\"",
+    kpiHook: "Long-Tail Recall + Search-to-Order Lift with <5ms latency budget"
+  },
+  {
+    id: "vp-ads",
+    avatar: "💰",
+    role: "VP of Walmart Connect (Ads)",
+    org: "Retail Media & Monetization",
+    power: "Very High Power · Skeptical",
+    keepsUp: "Quarterly ad revenue targets, advertiser ROAS, auction calibration stability, and legal/privacy isolation.",
+    objection: "\"I can't afford an experimental ML platform shifting my pCTR calibration before Q4 peak bookings. Give me stability, not science projects.\"",
+    pitch: "\"Unified user understanding across Store + Search + RecSys unlocks high-intent audiences your competitors can't see — boosting Ad RPM by 3–5%. We guarantee a frozen quarterly trunk, an isolated Ads calibration head, and an automated shadow-auction gate that blocks any release with >0.3% ECE drift.\"",
+    kpiHook: "Incremental Ad RPM + Advertiser ROAS + Zero Calibration Regressions"
+  },
+  {
+    id: "distinguished-sci",
+    avatar: "🧠",
+    role: "Distinguished ML Scientist",
+    org: "Central AI / Science Org",
+    power: "High Influence · Technical Gatekeeper",
+    keepsUp: "Scaling laws, architectural elegance, benchmark SOTA, and avoiding duct-tape hacks that accrue tech debt.",
+    objection: "\"If we compromise on a distilled 300M student and frozen embeddings just to hit Month 4 wins, we'll never build a true multi-modal Foundation Model.\"",
+    pitch: "\"Dual-Track Roadmapping protects your Horizon-2 pre-training budget! Shipping Track-B embeddings in Month 4 buys us the executive air cover and $15M GPU renewal needed to fund your full 7B multi-modal pre-training run in H2.\"",
+    kpiHook: "Protected H2 Compute Budget + Scaling-Law Publication & SOTA Benchmarks"
+  },
+  {
+    id: "infra-dir",
+    avatar: "🖥️",
+    role: "Director of ML Infra & SRE",
+    org: "Cloud & Serving Platform",
+    power: "High Veto Power · Capacity Owner",
+    keepsUp: "GPU cluster utilization, Black Friday uptime, inference cost per million queries, and on-call pager fatigue.",
+    objection: "\"You want to serve a transformer at 120,000 QPS? That's $30M in new GPUs we don't have in our data centers, and it'll melt on Black Friday.\"",
+    pitch: "\"We're designing for unit economics from Day 1: FM scores only the top-200 candidates after ANN retrieval, distilled to FP8/INT8, with semantic caching on head queries. Total serving cost stays under 18% of incremental profit, and we're locking a hard Oct 1 cutover well ahead of Holiday Freeze.\"",
+    kpiHook: "Cost/1M QPS Cap + Pre-Freeze Cutover + Automated Canary Rollback"
+  },
+  {
+    id: "finance",
+    avatar: "📊",
+    role: "VP Finance / CFO Partner",
+    org: "Corporate FP&A",
+    power: "Budget Gatekeeper",
+    keepsUp: "CapEx payback period, margin dilution (Grocery vs. GM vs. Ads), and avoiding runaway AI spend with fuzzy ROI.",
+    objection: "\"Every AI team asks for $20M in GPUs and promises 'strategic lift.' Show me hard P&L payback inside 12 months or we cut the ask in half.\"",
+    pitch: "\"We're structuring this in 3 gated compute tranches — only $3M committed upfront for Gate 1 proof. Because Ads carries 70%+ margin and Search/RecSys lifts GM basket mix, steady-state payback is ~6.5 months with a 2% global holdout auditing every dollar of incremental contribution margin.\"",
+    kpiHook: "Tranched CapEx + <9 Month Payback + Audited Holdout Contribution Margin"
+  },
+  {
+    id: "merch",
+    avatar: "🛒",
+    role: "SVP Merchandising",
+    org: "Category & Private Brands",
+    power: "High Business Influence",
+    keepsUp: "Inventory sell-through, seasonal promotions, private-label visibility, and new item cold-start.",
+    objection: "\"Black-box AI always favors bestsellers and buries our new seasonal launches and private-label items.\"",
+    pitch: "\"Legacy collaborative filtering actually has that exact cold-start flaw! Our Foundation Model reads product attributes, images, and cross-category semantics so brand-new SKUs get surfaced to the right shoppers on Day 1 — plus we expose clean merchandising boost/pin guardrails.\"",
+    kpiHook: "Cold-Start SKU Velocity + Seasonal Launch Discovery + Clean Override Controls"
+  }
+];
+
+const CRISIS_SCENARIOS = [
+  {
+    id: "holiday-freeze",
+    title: "Scenario 1: The Q4 Holiday Freeze Crunch",
+    tag: "Scheduling & Executive Escalation",
+    situation:
+      "It is September 28. Walmart's strict Q4 Holiday Code Freeze begins October 15. Your unified Foundation Model pre-training just finished 3 weeks behind schedule due to a data-pipeline bug. Distillation is done, but you only have 17 days left — barely enough for a 1% canary, NOT enough for a safe 10% → 50% → 100% ramp across Search and RecSys. The VP of Science urges you to 'push straight to 50% to hit our Q3 OKR.'",
+    choices: [
+      {
+        label: "A) Push straight to 50% traffic on Oct 10 to hit the Q3 OKR before freeze.",
+        tier: "bad",
+        xp: 10,
+        outcome: "Sev-1 Outage Risk!",
+        debrief:
+          "Skipping ramp gates right before Black Friday is career-limiting at retail scale. A subtle memory leak or latency tail under peak holiday load could cost tens of millions in lost GMV."
+      },
+      {
+        label: "B) Pause the entire launch until January and mark the Q3 OKR as missed.",
+        tier: "mid",
+        xp: 25,
+        outcome: "Safe, but leaves $15M+ on the table.",
+        debrief:
+          "Respecting the freeze is smart, but an all-or-nothing delay loses momentum and gives skeptical stakeholders 3 months to question your team's ROI."
+      },
+      {
+        label: "C) Activate your pre-planned 'Embeddings-Only' fallback for Q4 (offline batch features into existing rankers — zero infra risk), capture ~40% of the lift during Peak, and schedule the full online FM cutover for Jan 15.",
+        tier: "best",
+        xp: 60,
+        outcome: "Principal PM Mastery! (+60 XP)",
+        debrief:
+          "Textbook Dual-Track & Risk Management. You protect Black Friday uptime, deliver real incremental Q4 revenue via low-risk batch embeddings, and present executives a clean, controlled January GA plan."
+      }
+    ]
+  },
+  {
+    id: "offline-online-gap",
+    title: "Scenario 2: The Offline-Online Disconnect",
+    tag: "Metrics & Scientific Debugging",
+    situation:
+      "Your new RecSys Foundation Model crushed offline benchmarks: +4.2% Recall@20 and +3.1% NDCG@10. You launch a 1% online A/B test. After 7 days, Add-to-Cart is FLAT (-0.1%), GMV is -0.8% (stat-sig negative), and P99 latency jumped +18ms. Engineering wants to 'train a bigger 7B model for 2 more weeks.'",
+    choices: [
+      {
+        label: "A) Approve 2 more weeks of 7B training — scaling laws will fix the online dip.",
+        tier: "bad",
+        xp: 10,
+        outcome: "Classic Sunk-Cost Trap!",
+        debrief:
+          "A bigger model will make P99 latency even worse and won't fix a structural offline-online mismatch. Throwing more GPUs at an undiagnosed metric drop burns millions."
+      },
+      {
+        label: "B) Halt the test, run a 3-prong root-cause audit: (1) isolate the +18ms latency tax via synthetic delay test, (2) check exposure/position bias & out-of-stock filtering, (3) segment Grocery vs. General Merchandise lift.",
+        tier: "best",
+        xp: 60,
+        outcome: "Principal PM Mastery! (+60 XP)",
+        debrief:
+          "At retail scale, +18ms latency alone can explain -0.5% conversion, and offline logs often miss real-time local store inventory (OOS) or price sensitivity! Diagnosing the exact causal leak before retraining is pure Principal signal."
+      },
+      {
+        label: "C) Keep the 1% test running for 30 more days hoping novelty/long-term LTV turns positive.",
+        tier: "mid",
+        xp: 20,
+        outcome: "Too passive.",
+        debrief:
+          "While long-term holdouts matter, a stat-sig -0.8% GMV drop paired with +18ms latency regression requires immediate decomposition, not passive waiting."
+      }
+    ]
+  },
+  {
+    id: "ads-calibration-meltdown",
+    title: "Scenario 3: The Ads Calibration Meltdown",
+    tag: "Cross-Domain Governance (Search + Ads)",
+    situation:
+      "Your shared FM trunk v1.1 rolls out to 10% traffic. Search conversion jumps +0.9% — the Search VP is ecstatic! Two days later, the Ads Analytics Director pings you in red alert: Ads pCTR is over-predicting by +7.5% on the treatment slice, causing automated advertiser bids to spike and threatening $15M in Q3 bookings if ramped.",
+    choices: [
+      {
+        label: "A) Immediately decouple Ads from the v1.1 rollout (keep Ads on v1.0), keep Search ramping on v1.1, and mandate an isolated Ads post-hoc calibration layer + automated ECE < 0.3% shadow gate before Ads adopts v1.1.",
+        tier: "best",
+        xp: 60,
+        outcome: "Principal PM Mastery! (+60 XP)",
+        debrief:
+          "You protect high-margin Ads revenue instantly without punishing Search's +0.9% win, and you fix the systemic platform contract ('Shared Trunk, Sovereign Calibration Heads') so it never recurs."
+      },
+      {
+        label: "B) Roll back v1.1 completely across Search, RecSys, and Ads until everyone is fixed.",
+        tier: "mid",
+        xp: 25,
+        outcome: "Safe, but unnecessarily slows Search.",
+        debrief:
+          "Coupling all domains' release velocity to the strictest domain kills platform adoption. Proper versioning lets Search keep shipping while Ads calibrates."
+      },
+      {
+        label: "C) Tell Ads to wait 2 weeks for the market auction to self-correct.",
+        tier: "bad",
+        xp: 10,
+        outcome: "VP Escalation & Advertiser Churn!",
+        debrief:
+          "Never gamble with advertiser trust or auction pricing integrity. High-margin retail media revenue is the financial engine funding your entire FM program."
+      }
+    ]
+  },
+  {
+    id: "gpu-budget-cut",
+    title: "Scenario 4: The 40% Mid-Quarter GPU Cut",
+    tag: "LOE, Prioritization & CFO Negotiation",
+    situation:
+      "Mid-way through Q2, Corporate Finance announces an emergency 40% reduction in unallocated GPU OpEx across Tech. Your pre-training + multi-modal image encoder + 3-domain online serving plan suddenly has a $9M compute shortfall.",
+    choices: [
+      {
+        label: "A) Trim 40% evenly across every workstream (smaller batch sizes, fewer eval runs, slower cadence).",
+        tier: "bad",
+        xp: 10,
+        outcome: "Peanut-Butter Death!",
+        debrief:
+          "Peanut-buttering cuts across an ML roadmap leaves you with an undertrained model AND broken evals — failing every single domain instead of winning one."
+      },
+      {
+        label: "B) Ruthlessly re-scope to highest ROI/GPU-dollar: cut multi-modal image pre-training (defer to next year), focus 100% of compute on the high-margin Ads + Search text/behavior backbone, and adopt FP8 quantization + top-200 tiered serving to slash inference GPU spend by 55%.",
+        tier: "best",
+        xp: 60,
+        outcome: "Principal PM Mastery! (+60 XP)",
+        debrief:
+          "Principal PMs make crisp trade-offs anchored in marginal profit per GPU dollar. Cutting expensive image pre-training while protecting high-margin Ads+Search lift wins immediate CFO respect."
+      },
+      {
+        label: "C) Escalate to the CTO demanding an exception because Foundation Models are 'strategic.'",
+        tier: "mid",
+        xp: 20,
+        outcome: "Low credibility without a Plan B.",
+        debrief:
+          "Escalating without showing capital efficiency first signals Senior-level entitlement rather than Principal-level ownership."
+      }
+    ]
+  },
+  {
+    id: "nih-revolt",
+    title: "Scenario 5: The 'Not Invented Here' Revolt",
+    tag: "Platform Adoption & Org Politics",
+    situation:
+      "You've built a strong v1 Foundation Model, but the Search Science Lead quietly launches a competing 'Search-Only Transformer' project and refuses to allocate sprint capacity to integrate your platform. You have zero direct authority over their org.",
+    choices: [
+      {
+        label: "A) Ask the SVP of Tech to issue a top-down mandate killing their project and forcing migration.",
+        tier: "bad",
+        xp: 10,
+        outcome: "Passive-Aggressive Sabotage!",
+        debrief:
+          "Top-down mandates in engineering orgs breed malicious compliance. They'll integrate poorly, blame your model for every latency blip, and win the political war."
+      },
+      {
+        label: "B) Propose a transparent 3-week head-to-head shadow benchmark on Search's own toughest long-tail queries, offer to embed 2 of your platform MLEs to do the integration work for free, and co-author a shared OKR where their team gets full credit for the GMV lift.",
+        tier: "best",
+        xp: 60,
+        outcome: "Principal PM Mastery! (+60 XP)",
+        debrief:
+          "Removing integration friction + letting objective data speak + sharing credit turns a rival into your strongest lighthouse champion. That's textbook Principal PM influence."
+      },
+      {
+        label: "C) Ignore Search completely and build only for RecSys.",
+        tier: "mid",
+        xp: 20,
+        outcome: "Fragmented Strategy.",
+        debrief:
+          "Sequencing RecSys first is fine, but walking away from Search permanently breaks the cross-domain unified FM thesis and weakens your ROI case."
+      }
+    ]
+  }
+];
+
+const INTERVIEW_QUIZ = [
+  {
+    q: "Why do standard 2-week Scrum sprints fail for Foundation Model pre-training, and what should a Principal PM use instead?",
+    options: [
+      "Because ML engineers dislike Jira; switch to pure Kanban with no dates.",
+      "Because pre-training has non-linear R&D discovery & GPU bottlenecks; use Dual-Track Roadmapping with objective Stage-Gate checkpoints every 6–8 weeks.",
+      "Because sprints are too long; switch to daily waterfall milestones.",
+      "Standard 2-week sprints actually work best if you double story-point buffers."
+    ],
+    correct: 1,
+    explanation:
+      "Dual-Track Roadmapping separates Horizon-2 pre-training (managed by Go/No-Go scaling & eval gates) from Horizon-1 business wins (shipped every 6–8 weeks via embeddings/distillation) so executives see continuous ROI."
+  },
+  {
+    q: "In a realistic Cross-Domain Foundation Model LOE estimate (Search + RecSys + Ads), roughly what percentage of total engineering effort is spent on model architecture vs. surrounding systems (data, eval, distillation, serving, privacy)?",
+    options: [
+      "80% model architecture / 20% surrounding systems",
+      "50% model architecture / 50% surrounding systems",
+      "20% model architecture / 80% surrounding systems",
+      "95% model architecture / 5% surrounding systems"
+    ],
+    correct: 2,
+    explanation:
+      "The 80/20 FM Rule: cross-domain ID stitching, taxonomy cleanup, counterfactual eval harnesses, P99 distillation, and Ads calibration walls dominate 80% of real engineering effort."
+  },
+  {
+    q: "You are sizing a unified FM rollout and the VP asks to double the team from 18 FTEs to 36 FTEs to cut the 9-month schedule in half. What is the Principal PM response?",
+    options: [
+      "Agree immediately — 2x headcount equals 0.5x calendar time.",
+      "Explain Brooks's Law & serial critical-path constraints (GPU training runs, A/B traffic ramp windows, data stitching); doubling FTEs adds coordination tax and maybe saves 15–20%, not 50%.",
+      "Refuse any extra headcount under all circumstances.",
+      "Hire 18 contractors to train the model faster."
+    ],
+    correct: 1,
+    explanation:
+      "Calendar time in FM programs is bounded by serial dependencies (GPU wall-clock time, experiment statistical power windows, Holiday freezes) plus cross-pod coordination tax."
+  },
+  {
+    q: "What is the single biggest technical/business risk when a shared Foundation Model backbone pushes an update to Sponsored Ads (Walmart Connect)?",
+    options: [
+      "The model might run out of disk space.",
+      "Subtle logit distribution drift breaks pCTR/pCVR auction calibration, causing advertisers to overpay or under-deliver.",
+      "Ads creatives might change font colors.",
+      "Search queries will become slower."
+    ],
+    correct: 1,
+    explanation:
+      "Search and RecSys care mainly about rank order (NDCG), whereas Ads auctions rely on exact probability calibration (pCTR × Bid). Always isolate Ads calibration heads and gate on Shadow Auction ECE."
+  },
+  {
+    q: "When pitching a $20M GPU investment for a Walmart Foundation Model to the CFO, what financial framing is strongest?",
+    options: [
+      "Highlight a +4.5% improvement in offline NDCG@10 and state-of-the-art transformer architecture.",
+      "Model incremental contribution margin (blending lower-margin Grocery with high-margin General Merchandise & ~70% margin Ads) net of GPU serving COGS, structured in gated compute tranches with a global holdout.",
+      "Focus solely on top-line GMV without mentioning retail margins or GPU OpEx.",
+      "Argue that competitors are spending $50M so Walmart must spend $20M."
+    ],
+    correct: 1,
+    explanation:
+      "CFOs evaluate contribution margin net of serving COGS and payback period. Ads margin + General Merchandise mix shift are often what make retail FM unit economics wildly positive."
+  },
+  {
+    q: "Why does Walmart's Q4 Holiday Code Freeze (mid-Oct to late-Nov) radically change how you schedule an FM launch?",
+    options: [
+      "Engineers take 2 months of vacation in October.",
+      "No risky serving infra swaps are allowed during peak retail traffic — missing a late-September cutover means a 3-month slip to January unless you have a low-risk batch-embedding fallback.",
+      "GPUs cannot run during cold weather.",
+      "A/B tests run faster during Black Friday so you should launch on Nov 20."
+    ],
+    correct: 1,
+    explanation:
+      "Retail peak freezes create a hard cliff. Principal PMs work backward from Oct 1 (leaving 4–6 weeks for 1%→10%→100% ramp) and pre-plan a zero-risk fallback."
+  },
+  {
+    q: "What is the recommended 'Shared Trunk, Sovereign Heads' architecture pattern for Search, RecSys, and Ads?",
+    options: [
+      "One giant monolithic model directly outputs final Search, RecSys, and Ads pages with no domain code.",
+      "Every domain builds its own completely separate model from scratch.",
+      "A shared pre-trained behavioral/semantic trunk generates rich representations, while Search, RecSys, and Ads each own lightweight fine-tuned heads, business guardrails, and calibration layers.",
+      "Only Ads uses the Foundation Model; Search and RecSys stay on rules."
+    ],
+    correct: 2,
+    explanation:
+      "Shared Trunk + Sovereign Heads captures cross-domain transfer learning (Store + Search + RecSys + Ads) while preserving domain autonomy, latency SLAs, and Ads auction calibration."
+  },
+  {
+    q: "When should you 'Build from Scratch' vs. 'Fine-Tune Open-Weight' vs. 'Buy Commercial API' for a retail Search/RecSys/Ads Foundation Model?",
+    options: [
+      "Buy a commercial LLM API for all 120,000 QPS real-time ranking calls.",
+      "Train English language understanding from scratch on Walmart's internal servers.",
+      "Hybrid: Fine-tune/distill open-weight models for text/catalog semantics, and build proprietary behavioral sequence FMs on Walmart's unique omnichannel click + receipt data.",
+      "Always build 100% from scratch to maximize headcount."
+    ],
+    correct: 2,
+    explanation:
+      "Commercial APIs fail on 100k+ QPS latency/cost and data privacy; training English from scratch wastes millions. Your true moat is proprietary omnichannel behavioral data."
+  },
+  {
+    q: "Your offline eval shows +3.8% Recall, but online 1% A/B test shows -0.5% GMV and +20ms P99 latency. What is your FIRST move?",
+    options: [
+      "Immediately train a 3x larger model.",
+      "Decompose the regression: measure pure latency tax, check real-time local inventory (OOS) filtering, and inspect position/exposure bias in offline logs.",
+      "Declare the Foundation Model a failure and cancel the program.",
+      "Remove latency from the guardrail dashboard."
+    ],
+    correct: 1,
+    explanation:
+      "Offline-to-online gaps in e-commerce almost always trace back to latency tax, missing real-time inventory/price features, or logged-policy exposure bias."
+  },
+  {
+    q: "What is the best way to drive adoption of your internal Foundation Model platform across skeptical Search and RecSys teams?",
+    options: [
+      "Send a weekly email reminding them of the CTO's vision.",
+      "Build a frictionless 'Golden Path' (self-serve SDK, clear SLA/versioning), win 1 hungry lighthouse team first to publish a real GMV lift, and co-own shared OKRs.",
+      "Block their GPU requests until they migrate.",
+      "Wait until the model is 100% perfect in 18 months before talking to them."
+    ],
+    correct: 1,
+    explanation:
+      "Internal platforms win through pull, not push: low integration friction + undeniable lighthouse proof + shared credit."
+  },
+  {
+    q: "How do you prevent Sponsored Ads from silently cannibalizing organic Search/RecSys long-term retention?",
+    options: [
+      "Ban Sponsored Ads on the first page of Search.",
+      "Let Ads optimize purely for short-term clicks.",
+      "Use Whole-Page Optimization (shared utility = Retail Margin + Ad Revenue − Relevance Disutility) audited by a 2% Global Long-Term Holdout.",
+      "Ask shoppers in a monthly survey if they like ads."
+    ],
+    correct: 2,
+    explanation:
+      "Whole-Page Optimization + a Global Long-Term Holdout aligns short-term monetization with 90-day customer LTV objectively, replacing VP opinion battles with math."
+  },
+  {
+    q: "When communicating a 3-week schedule slip to SVPs in a monthly QBR, what distinguishes a Principal PM?",
+    options: [
+      "Keep the status GREEN and hope engineering catches up next month.",
+      "Send a 12-page technical post-mortem blaming Data Engineering.",
+      "Mark status AMBER early, state root cause in 1 sentence, quantify Holiday Freeze impact, and present 2 concrete options with a clear recommendation and decision deadline.",
+      "Wait until the slip becomes 6 weeks so you have complete certainty."
+    ],
+    correct: 2,
+    explanation:
+      "Executives hate surprises, not problems. Early AMBER flags paired with crisp trade-off options and a clear recommendation build massive executive trust."
+  }
+];
+
+const PANEL_QUESTIONS = [
+  {
+    persona: "VP of Search / RecSys",
+    tags: "org strategy alignment search recsys",
+    q: "How is the P&L and OKR ownership currently structured between the central Foundation Model team and the downstream Search, RecSys, and Walmart Connect orgs?"
+  },
+  {
+    persona: "VP of Walmart Connect (Ads)",
+    tags: "ads calibration privacy revenue wmc",
+    q: "What are the biggest data-governance or auction-calibration constraints we need to design around before sharing a unified representation with Sponsored Ads?"
+  },
+  {
+    persona: "Distinguished ML Scientist",
+    tags: "gpu scaling data architecture model",
+    q: "Where do you see the biggest bottleneck over the next 12 months: unified omnichannel data stitching (Store + E-comm), GPU training capacity, or <50ms online serving distillation?"
+  },
+  {
+    persona: "Hiring Manager (Product Leader)",
+    tags: "scheduling roadmap quick wins freeze",
+    q: "Looking ahead to next year's peak Holiday Freeze, what would a 'home run' first 6 months look like for this role in terms of Horizon-1 quick wins vs. Horizon-2 platform milestones?"
+  },
+  {
+    persona: "Director of ML Infra / SRE",
+    tags: "infra cost gpu serving latency",
+    q: "How are GPU inference COGS currently attributed back to Search, RecSys, and Ads P&Ls, and what unit-economics threshold makes an online FM model a 'go'?"
+  },
+  {
+    persona: "Cross-Functional Eng Lead",
+    tags: "adoption platform sdk migration",
+    q: "What has made previous internal ML platform migrations succeed — or stall — when rolling out to established ranking teams?"
+  },
+  {
+    persona: "Finance / Strategy Partner",
+    tags: "roi metrics holdout margin",
+    q: "Do we currently maintain a unified global long-term holdout across Search, RecSys, and Ads to measure whole-page incrementality and cannibalization?"
+  },
+  {
+    persona: "Merchandising / Business Lead",
+    tags: "omnichannel grocery cold-start catalog",
+    q: "How do you balance weekly Grocery replenishment predictability with General Merchandise discovery and new-SKU cold-start on the same digital shelf?"
+  }
+];
+
+const TALKING_POINTS = {
+  scheduling: {
+    title: "Principal PM Interview Talking Points — Scheduling & Roadmapping",
+    weak: "\"We'll run 2-week Agile sprints, train the Foundation Model in Q1–Q2, and launch to Search, RecSys, and Ads together in Q3.\"",
+    strong: "\"I structure Foundation Model execution as a Dual-Track Roadmap: Track A manages Horizon-2 pre-training through objective Stage-Gates (Data/Eval → 10% Scaling Pilot → Shadow P99), while Track B ships Horizon-1 value every 6–8 weeks (frozen embeddings into legacy rankers first) to pay the rent and de-risk Walmart's Oct 15 Holiday Code Freeze.\"",
+    bullets: [
+      "Always quote **P50 (expected)** vs. **P90 (executive-committed)** dates — never commit to a single optimistic date on R&D work.",
+      "Call out **invisible critical-path items** proactively: GPU quota lead times (4–12 wks), cross-domain ID stitching, and traffic-ramp holdout windows.",
+      "Show you know **retail seasonality**: work backward from Oct 1 cutover and always carry a pre-approved Q4 fallback plan."
+    ]
+  },
+  loe: {
+    title: "Principal PM Interview Talking Points — LOE & Team Sizing",
+    weak: "\"The applied scientists said pre-training takes 2 months, so I'll add 2 weeks of buffer and commit to a 10-week launch.\"",
+    strong: "\"Model training is only ~20% of total LOE. I build bottom-up estimates across 5 workstreams — Data Stitching, Core Science, Distillation/Serving Infra, Counterfactual Eval, and Ads Compliance — and explicitly account for Brooks's Law coordination tax when scaling past 20 FTEs.\"",
+    bullets: [
+      "Use **T-Shirt sizing (S/M/L/XL)** for early exec alignment, then convert to **Engineer-Months by discipline** before locking quarterly OKRs.",
+      "Separate **Calendar Time** from **Total Effort**: you cannot parallelize a 4-week GPU pre-training run or a 3-week statistical power A/B test by adding more engineers.",
+      "Always include **GPU Compute Burn (Train + Eval + Shadow Serving)** alongside FTE headcount in your LOE proposal."
+    ]
+  },
+  alignment: {
+    title: "Principal PM Interview Talking Points — Search vs. RecSys vs. Ads",
+    weak: "\"One unified Foundation Model will replace Search, RecSys, and Ads rankers so everything uses the same score.\"",
+    strong: "\"I advocate a 'Shared Trunk, Sovereign Heads' architecture: we share cross-domain user/item representations across Store, Search, RecSys, and Ads to unlock transfer learning, while giving each domain sovereign heads, exact-match guardrails (Search), and isolated auction calibration layers (Ads).\"",
+    bullets: [
+      "Demonstrate fluency in **Ads auction mechanics**: knowing that a 1% pCTR calibration shift breaks VCG/second-price auctions immediately signals Principal-level depth.",
+      "Highlight **Walmart's omnichannel edge**: unifying 7-day Grocery replenishment with 3-year General Merchandise discovery using surface-conditioned task tokens.",
+      "Resolve Search vs. Ads slot battles mathematically via **Whole-Page Optimization + a 2% Global Long-Term Holdout**."
+    ]
+  },
+  roi: {
+    title: "Principal PM Interview Talking Points — Metrics & CFO ROI",
+    weak: "\"Our Foundation Model improves offline NDCG by 4%, which should drive strong GMV growth.\"",
+    strong: "\"Offline NDCG is an engineering proxy, not a business case. Because retail Grocery runs ~3% margin while Ads runs ~70%+, I build a blended P&L model netting incremental contribution margin against GPU serving COGS, funded in gated compute tranches with a 6–9 month payback target.\"",
+    bullets: [
+      "Always define **4 metric layers**: Offline Proxy → Online Primary → Hard Veto Guardrails (P99, OOS, Calibration, Fatigue) → Long-Term North Star.",
+      "Explicitly mention **Unit Economics (Cost per 1M QPS)**: a model that adds $10M in Grocery margin but costs $14M in GPU inference is a net loss.",
+      "Tie **Ads & GM margin** to the business case — that's how top retail PMs fund expensive Foundation Model infrastructure."
+    ]
+  },
+  stakeholders: {
+    title: "Principal PM Interview Talking Points — Org Politics & Executive Comms",
+    weak: "\"If Search or Ads pushes back on migrating to our Foundation Model, I'll escalate to the SVP to enforce the roadmap.\"",
+    strong: "\"Influence without authority comes from translating our platform into each VP's P&L language, co-owning shared OKRs, removing integration friction with a 2-day SDK, and celebrating partner engineers loudly in executive QBRs.\"",
+    bullets: [
+      "Tailor your pitch per persona: **Latency & Precision** for Search, **Calibration & RPM** for Ads, **Payback & Tranched CapEx** for Finance, **Protected H2 Compute** for Science.",
+      "Run a crisp **RAG (Red/Amber/Green)** monthly QBR: flag AMBER early with 1-sentence root cause, Holiday Freeze impact, and 2 options with your recommendation.",
+      "Use **live before/after query & feed demos** every 6 weeks — executives remember visceral product improvements 10x better than loss curves."
+    ]
+  },
+  crisis: {
+    title: "Principal PM Interview Talking Points — Risk & Crisis Management",
+    weak: "\"We'll monitor the launch closely and fix any issues that come up in production.\"",
+    strong: "\"Before writing a line of training code, I run a cross-domain Pre-Mortem mapping the top 5 failure modes — Holiday Freeze collision, offline-online gap, Ads calibration drift, GPU cuts, and NIH resistance — each with an early-warning signal and a pre-authorized fallback.\"",
+    bullets: [
+      "In behavioral interviews ('Tell me about a launch that went wrong'), show **calm causal decomposition** (e.g., isolating latency tax vs. OOS filtering) rather than panic or blame.",
+      "Never peanut-butter budget cuts: cut entire low-ROI scopes (like image pre-training) to protect the highest-margin core.",
+      "Decouple domain release trains so an Ads calibration issue never stalls a winning Search rollout."
+    ]
+  },
+  platform: {
+    title: "Principal PM Interview Talking Points — Platform Strategy & Build/Buy",
+    weak: "\"We should build everything from scratch internally so we own all the IP.\"",
+    strong: "\"I apply a strict Moat vs. Commodity lens: fine-tune and distill open-weight models for general language/catalog understanding, and invest our precious GPU CapEx in proprietary behavioral Foundation Models trained on Walmart's unmatched omnichannel click + store-receipt data.\"",
+    bullets: [
+      "Treat internal Search, RecSys, and Ads teams as **platform customers**: measure Platform Adoption Time (days to shadow test) and Developer NPS.",
+      "Win with a **Lighthouse Team** first (e.g., Cold-Start RecSys or Long-Tail Search) to create organic internal pull rather than top-down mandates.",
+      "Publish clear **Model Versioning & 90-Day Deprecation SLAs** so downstream teams trust your platform as production infrastructure."
+    ]
+  },
+  interview: {
+    title: "The 5-Step Principal PM Answer Framework (For Any Open-Ended Case)",
+    weak: "Jumping straight into features or transformer architectures without clarifying business goals, constraints, or org dynamics.",
+    strong: "Pause 10 seconds, structure on the whiteboard, and walk cleanly through: (1) Clarify Scope & P&L North Star → (2) Architecture & 3-Domain Trade-offs → (3) Dual-Track Schedule & LOE Reality → (4) Metrics, Guardrails & CFO Unit Economics → (5) Org Alignment & Pre-Mortem Risks.",
+    bullets: [
+      "**Step 1 (2 min):** Anchor on Walmart's omnichannel advantage (Store + Online + WMC Ads) and clarify which domain is the Phase-1 lighthouse.",
+      "**Step 2 (3 min):** Pitch 'Shared Trunk, Sovereign Heads' + Open-Weight Text / Proprietary Behavioral hybrid.",
+      "**Step 3 (4 min):** Lay out Dual-Track Schedule (Month 4 quick win + Month 9 GA before Oct 15 Freeze) and 80/20 LOE breakdown.",
+      "**Step 4 (3 min):** Define the 4-layer metric hierarchy, P99/ECE guardrails, and Contribution Margin net of GPU COGS.",
+      "**Step 5 (2 min):** Close proactively with top 2 risks (Ads calibration, NIH resistance) and how you'd mitigate them on Day 1."
+    ]
+  }
+};

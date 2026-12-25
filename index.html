@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Principal PM Playbook — Foundation Models in Search, RecSys &amp; Ads</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sticky Gamified Header -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">⚡</div>
+        <div>
+          <div class="brand-title">Principal PM Playbook: Foundation Models</div>
+          <div class="brand-sub">Search · RecSys · Sponsored Ads — Scheduling, LOE, Strategy &amp; Executive Execution</div>
+        </div>
+      </div>
+
+      <div class="hud">
+        <div class="xp-widget" title="Explore simulators, solve crises, and ace drills to level up!">
+          <span class="rank-pill" id="rank-pill">Senior PM</span>
+          <div class="xp-bar-wrap">
+            <div class="xp-label">
+              <span>Readiness XP</span>
+              <span id="xp-text">0 / 1000</span>
+            </div>
+            <div class="xp-track">
+              <div class="xp-fill" id="xp-fill"></div>
+            </div>
+          </div>
+        </div>
+        <button class="icon-btn" id="theme-toggle" title="Toggle Light / Dark Theme">🌙 Dark</button>
+        <button class="icon-btn" id="reset-progress" title="Reset XP and Quiz Progress">↺ Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky 8-Tab Navigation -->
+  <nav class="tab-nav-wrap" aria-label="Playbook Sections">
+    <div class="tab-nav" role="tablist">
+      <button class="tab-btn active" data-tab="scheduling" role="tab"><span class="tab-num">1</span> Scheduling &amp; Gantt</button>
+      <button class="tab-btn" data-tab="loe" role="tab"><span class="tab-num">2</span> LOE &amp; Team Sizing</button>
+      <button class="tab-btn" data-tab="alignment" role="tab"><span class="tab-num">3</span> Search · RecSys · Ads</button>
+      <button class="tab-btn" data-tab="roi" role="tab"><span class="tab-num">4</span> Metrics &amp; CFO ROI</button>
+      <button class="tab-btn" data-tab="stakeholders" role="tab"><span class="tab-num">5</span> Org Politics &amp; Comms</button>
+      <button class="tab-btn" data-tab="crisis" role="tab"><span class="tab-num">6</span> Crisis Simulator</button>
+      <button class="tab-btn" data-tab="platform" role="tab"><span class="tab-num">7</span> Platform &amp; Build/Buy</button>
+      <button class="tab-btn" data-tab="interview" role="tab"><span class="tab-num">8</span> Mock Interview</button>
+    </div>
+  </nav>
+
+  <main class="main-container">
+    <!-- ====================================================================
+         TAB 1: SCHEDULING & GANTT
+         ==================================================================== -->
+    <section id="tab-scheduling" class="tab-panel active">
+      <div class="tab-hero">
+        <div>
+          <span class="hero-tag">📅 Module 1 · Program Scheduling</span>
+          <h1>Foundation Model Scheduling &amp; Dual-Track Roadmapping</h1>
+          <p>
+            Standard 2-week Agile sprints break down on Foundation Models: pre-training has long non-linear R&amp;D cycles, GPU queue bottlenecks, and unpredictable convergence. A Principal PM runs <strong>Dual-Track Roadmapping</strong> — delivering measurable business wins every 6–8 weeks while de-risking the 9-month unified backbone.
+          </p>
+        </div>
+        <div class="hero-stat-pill">
+          <div class="stat-label">Walmart Calendar Reality</div>
+          <div class="stat-value">Oct 15 – Nov 30 Freeze</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Miss the Q3 cutover and your model waits until January.</div>
+        </div>
+      </div>
+
+      <div class="grid-sidebar">
+        <!-- Controls -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎛️ Schedule Scope Simulator</div>
+          </div>
+          <p class="card-subtitle" style="margin-bottom:14px;">
+            Toggle architectural &amp; business choices to see how the 12-month critical path and Holiday Freeze collision shift in real time.
+          </p>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Rollout Strategy</span>
+            </label>
+            <select id="sched-strategy" class="styled-select">
+              <option value="staged">Staged: RecSys First → Search → Ads (Recommended)</option>
+              <option value="bigbang">Big Bang: Unified Search + RecSys + Ads Launch</option>
+              <option value="shadow">Quick Win: Pre-trained Embeddings Only (No Online FM)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Model Scale &amp; Serving</span>
+            </label>
+            <select id="sched-scale" class="styled-select">
+              <option value="distilled">3B Teacher → 300M Distilled Student (Balanced)</option>
+              <option value="large">13B Full Online Backbone (High Infra Risk)</option>
+              <option value="small">1B Text+Behavior Fast-Track</option>
+            </select>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <span>🖼️ Add Multi-Modal Catalog Images</span>
+              <input type="checkbox" id="sched-multimodal" />
+            </label>
+            <label class="toggle-item">
+              <span>🔒 Ads Legal &amp; Privacy Wall Audit</span>
+              <input type="checkbox" id="sched-privacy" checked />
+            </label>
+            <label class="toggle-item">
+              <span>❄️ Enforce Retail Holiday Code Freeze (M10–M11)</span>
+              <input type="checkbox" id="sched-freeze" checked />
+            </label>
+            <label class="toggle-item">
+              <span>⚡ Pre-Reserved GPU Cluster Ready on Day 1</span>
+              <input type="checkbox" id="sched-gpu" checked />
+            </label>
+          </div>
+        </div>
+
+        <!-- Dynamic Gantt Output -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📊 Dynamic 12-Month Critical Path Gantt</div>
+              <div class="card-subtitle">Gold outline = Critical Path · Red stripes = Holiday Code Freeze</div>
+            </div>
+            <span class="badge badge-blue" id="sched-verdict-badge">Healthy Schedule</span>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:18px;">
+            <div class="kpi-tile">
+              <div class="kpi-label">Time to First Dollar</div>
+              <div class="kpi-num" id="kpi-ttfd">Month 4</div>
+              <div class="kpi-sub">First online revenue lift</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Full GA Launch</div>
+              <div class="kpi-num" id="kpi-ga">Month 9</div>
+              <div class="kpi-sub">All target domains live</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Schedule Risk</div>
+              <div class="kpi-num" id="kpi-risk">Low</div>
+              <div class="kpi-sub" id="kpi-risk-sub">Buffer before freeze</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Exec Confidence</div>
+              <div class="kpi-num" id="kpi-conf">88%</div>
+              <div class="kpi-sub">Based on interim wins</div>
+            </div>
+          </div>
+
+          <div class="gantt-wrap" id="gantt-container"></div>
+          <div id="sched-alert-box"></div>
+        </div>
+      </div>
+
+      <!-- Dual-Track & Stage-Gate Blueprint -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🚦 The 6 Stage-Gate Checkpoints (How Principal PMs Prevent 9-Month Black Holes)</div>
+            <div class="card-subtitle">Never ask leadership to "trust us for 3 quarters." Bind every compute tranche to an objective Go/No-Go gate.</div>
+          </div>
+        </div>
+        <div class="stage-gates" id="stage-gates-grid"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">🔄 Dual-Track Roadmapping Explained</div>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">
+            Executives lose patience if an FM team goes dark for 6 months training a giant model. Principal PMs split execution into two synchronized tracks:
+          </p>
+          <div class="callout">
+            <strong>Track A (Horizon 2 — Core FM Pre-Training):</strong>
+            12-week scaling-law runs, unified event tokenization (Search clicks + RecSys add-to-carts + Store receipts + Ad impressions), and multi-task representation learning. Managed via milestone gates, NOT 2-week story points.
+          </div>
+          <div class="callout callout-success">
+            <strong>Track B (Horizon 1 — Value Delivery Every 6 Weeks):</strong>
+            Ship frozen embeddings into legacy GBDT rankers (Week 6), launch cold-start item retrieval (Week 12), deploy distilled student model for Homepage RecSys (Week 18). Pays the rent while Track A cooks!
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">⏱️ Hidden Schedule Killers (Only Veterans Catch These)</div>
+          <ul class="tp-list">
+            <li><strong>GPU Procurement &amp; Quota Lag (4–12 weeks):</strong> Never assume 256 H100s are sitting idle. Start capacity reservations in Q-1 before writing the PRD.</li>
+            <li><strong>Cross-Domain ID Stitching (4–8 weeks):</strong> Search logs use query session IDs, Ads uses attribution click IDs, Grocery uses store-receipt household IDs. Joining them cleanly is a full workstream.</li>
+            <li><strong>Experimentation Traffic Starvation (2–4 weeks):</strong> Running 1% → 10% → 50% ramp across Search + Ads requires holdout coordination so you don't pollute Q3 earnings experiments.</li>
+            <li><strong>Retail Code Freeze (Oct 15 – Nov 30):</strong> No major serving infra swaps during Black Friday / Cyber Monday prep. If you slip past Sept 25, you actually slip 3 months to January.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="drawer-scheduling"></div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: LOE & TEAM SIZING
+         ==================================================================== -->
+    <section id="tab-loe" class="tab-panel">
+      <div class="tab-hero">
+        <div>
+          <span class="hero-tag">🧮 Module 2 · Level of Effort (LOE)</span>
+          <h1>Level of Effort, Headcount &amp; Compute Estimator</h1>
+          <p>
+            The #1 mistake junior PMs make is estimating "model training" and forgetting the 80% iceberg beneath it: unified data pipelines, taxonomy reconciliation, offline/online eval harnesses, distillation for &lt;50ms serving, and Ads calibration walls.
+          </p>
+        </div>
+        <div class="hero-stat-pill">
+          <div class="stat-label">The 80 / 20 FM Rule</div>
+          <div class="stat-value">20% Model · 80% Systems</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Data + Eval + Serving + Migration always dominate total LOE.</div>
+        </div>
+      </div>
+
+      <div class="grid-sidebar">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚙️ Project Parameters</div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Domains Onboarded</span>
+              <span class="control-val" id="loe-domains-val">2 Domains</span>
+            </label>
+            <input type="range" id="loe-domains" min="1" max="3" step="1" value="2" />
+            <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-light);">
+              <span>1 (RecSys)</span><span>2 (+Search)</span><span>3 (+Ads/WMC)</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Data &amp; Event Log Maturity</span>
+            </label>
+            <select id="loe-data" class="styled-select">
+              <option value="siloed">Siloed Legacy Schemas (High Cleanup LOE)</option>
+              <option value="partial" selected>Partially Unified Feature Store (Typical)</option>
+              <option value="clean">Unified Omnichannel Lakehouse Ready</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Serving Architecture Target</span>
+            </label>
+            <select id="loe-serving" class="styled-select">
+              <option value="batch">Offline Batch Embeddings Only (Fastest)</option>
+              <option value="distilled" selected>Online Distilled Student (&lt;40ms P99)</option>
+              <option value="realtime">Real-Time Heavy FM Online Serving (&lt;80ms)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Dedicated Squad Size (FTEs)</span>
+              <span class="control-val" id="loe-team-val">18 FTEs</span>
+            </label>
+            <input type="range" id="loe-team" min="6" max="45" step="1" value="18" />
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <span>🏪 Include Omnichannel Store Receipts</span>
+              <input type="checkbox" id="loe-omni" checked />
+            </label>
+            <label class="toggle-item">
+              <span>🛡️ Strict Ads Privacy / Clean-Room Audit</span>
+              <input type="checkbox" id="loe-ads-wall" checked />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📐 LOE Breakdown &amp; Realistic Calendar Forecast</div>
+              <div class="card-subtitle">Includes Brooks's Law coordination tax when scaling team size beyond optimal pod density.</div>
+            </div>
+            <span class="badge badge-violet" id="loe-tshirt-badge">Size: L</span>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:20px;">
+            <div class="kpi-tile">
+              <div class="kpi-label">Total Effort</div>
+              <div class="kpi-num" id="loe-total-em">112 EM</div>
+              <div class="kpi-sub">Engineer-Months</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">P50 Calendar</div>
+              <div class="kpi-num" id="loe-p50">7.4 mo</div>
+              <div class="kpi-sub">Expected delivery</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">P90 Commitment</div>
+              <div class="kpi-num" id="loe-p90">9.6 mo</div>
+              <div class="kpi-sub">Exec-safe date (+30%)</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">GPU Compute Est.</div>
+              <div class="kpi-num" id="loe-gpu">$3.8M</div>
+              <div class="kpi-sub">Train + Eval + Shadow</div>
+            </div>
+          </div>
+
+          <div id="loe-bars-container"></div>
+          <div id="loe-brooks-alert"></div>
+        </div>
+      </div>
+
+      <!-- T-Shirt Sizing Reference Table -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">👕 Principal PM T-Shirt Sizing Cheat Sheet (Foundation Model Initiatives)</div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Size</th>
+                <th>Typical Scope</th>
+                <th>Effort (Eng-Months)</th>
+                <th>Calendar Time</th>
+                <th>Core Squad Mix</th>
+                <th>Key Bottleneck</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-green">S (Quick Win)</span></td>
+                <td>Swap frozen FM embeddings into existing GBDT / two-tower ranker for 1 surface</td>
+                <td>8 – 15 EM</td>
+                <td>4 – 8 weeks</td>
+                <td>2 Sci, 2 MLE, 1 DE, 0.5 PM</td>
+                <td>Feature backfill &amp; offline replay</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-blue">M (Single Domain)</span></td>
+                <td>Fine-tune + distill domain FM for RecSys or Search L2/L3 re-ranking</td>
+                <td>35 – 60 EM</td>
+                <td>1.5 – 2 quarters</td>
+                <td>4 Sci, 4 Infra/MLE, 3 DE, 1 PM, 1 TPM</td>
+                <td>P99 latency distillation &amp; GPU serving cost</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-amber">L (Cross-Domain)</span></td>
+                <td>Unified pre-trained behavioral FM serving Search + RecSys + Ads adapters</td>
+                <td>90 – 160 EM</td>
+                <td>2.5 – 4 quarters</td>
+                <td>8 Sci, 8 Infra, 6 DE, 3 Exp/Eval, 2 PM/TPM</td>
+                <td>Cross-org alignment, ID stitching, Ads calibration</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-red">XL (Omnichannel)</span></td>
+                <td>Multi-modal (Text+Image+Receipt+Click) foundation platform across Web, App, Stores &amp; WMC</td>
+                <td>200+ EM</td>
+                <td>4 – 6 quarters</td>
+                <td>30–50 FTEs across 4 pods</td>
+                <td>Org governance, compute CapEx, Holiday freezes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="drawer-loe"></div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: SEARCH vs RECSYS vs ADS
+         ==================================================================== -->
+    <section id="tab-alignment" class="tab-panel">
+      <div class="tab-hero">
+        <div>
+          <span class="hero-tag">⚖️ Module 3 · Cross-Domain Product Strategy</span>
+          <h1>Search vs. RecSys vs. Ads — The 3-Way Alignment Game</h1>
+          <p>
+            Unifying Search, Recommendations, and Sponsored Ads (Walmart Connect) onto one Foundation Model is an incredible technical moat — and a political minefield. Each domain optimizes a different mathematical objective and answers to a different VP's P&amp;L.
+          </p>
+        </div>
+        <div class="hero-stat-pill">
+          <div class="stat-label">Golden Architecture Rule</div>
+          <div class="stat-value">Shared Trunk, Sovereign Heads</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Share user/item understanding; isolate calibration &amp; business rules.</div>
+        </div>
+      </div>
+
+      <!-- 3-Column Comparison -->
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="card" style="border-top:4px solid var(--spark-blue);">
+          <div class="card-title">🔍 Search</div>
+          <div class="card-subtitle" style="margin-bottom:12px;">High Explicit Intent · Precision First</div>
+          <ul class="tp-list">
+            <li><strong>North Star:</strong> Search Conversion, NDCG@10, Zero-Result Rate.</li>
+            <li><strong>Latency Budget:</strong> Brutal (&lt;60ms ranker P99).</li>
+            <li><strong>Fear of Unified FM:</strong> "Recommendations noise will dilute exact SKU / brand matching (e.g., user searches 'Tide Pods 42ct' and gets generic detergent)."</li>
+          </ul>
+        </div>
+        <div class="card" style="border-top:4px solid var(--mint);">
+          <div class="card-title">✨ RecSys</div>
+          <div class="card-subtitle" style="margin-bottom:12px;">Discovery · Basket Building · Repeat LTV</div>
+          <ul class="tp-list">
+            <li><strong>North Star:</strong> Add-to-Cart, Basket Size, 90-Day Retention.</li>
+            <li><strong>Unique Walmart Twist:</strong> Weekly Grocery replenishment (milk, eggs) vs. General Merchandise discovery (patio furniture).</li>
+            <li><strong>Fear of Unified FM:</strong> "Ads &amp; Search short-term clickbait will kill diversity and long-term customer trust."</li>
+          </ul>
+        </div>
+        <div class="card" style="border-top:4px solid var(--spark-yellow);">
+          <div class="card-title">💰 Sponsored Ads (WMC)</div>
+          <div class="card-subtitle" style="margin-bottom:12px;">High-Margin Profit · Auction Calibration</div>
+          <ul class="tp-list">
+            <li><strong>North Star:</strong> Ad Revenue (RPM), ROAS, pCTR/pCVR Calibration, Incrementality.</li>
+            <li><strong>Non-Negotiable:</strong> 1% pCTR miscalibration breaks the VCG / second-price auction and burns advertiser trust.</li>
+            <li><strong>Fear of Unified FM:</strong> "Shared backbone updates will silently shift our predicted probabilities and blow up quarterly ad bookings."</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interactive Conflict Resolver -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">⚔️ Interactive 3-Way Tension &amp; Resolution Explorer</div>
+            <div class="card-subtitle">Click any real-world Search / RecSys / Ads collision to inspect the root cause and the Principal PM resolution pattern.</div>
+          </div>
+        </div>
+        <div class="grid-sidebar">
+          <div id="conflict-list"></div>
+          <div id="conflict-detail" class="card" style="background:var(--surface-alt); margin-bottom:0;"></div>
+        </div>
+      </div>
+
+      <div id="drawer-alignment"></div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 4: METRICS & CFO ROI
+         ==================================================================== -->
+    <section id="tab-roi" class="tab-panel">
+      <div class="tab-hero">
+        <div>
+          <span class="hero-tag">💵 Module 4 · Business Case &amp; Metrics</span>
+          <h1>North Star Metrics, Guardrails &amp; CFO ROI Simulator</h1>
+          <p>
+            A Principal PM never pitches a Foundation Model as "higher AUC" or "cool transformer architecture." You translate <strong>offline ML gains → online conversion &amp; ad RPM → incremental contribution margin minus GPU serving COGS</strong>.
+          </p>
+        </div>
+        <div class="hero-stat-pill">
+          <div class="stat-label">Retail Margin Reality</div>
+          <div class="stat-value">Grocery ~3% · Ads ~70%+</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Ads &amp; GM margin fund the GPU cluster that Grocery alone can't justify.</div>
+        </div>
+      </div>
+
+      <div class="grid-sidebar">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px;">🎛️ CFO Business Case Sliders</div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Addressable E-Comm GMV ($B/yr)</span>
+              <span class="control-val" id="roi-gmv-val">$80B</span>
+            </label>
+            <input type="range" id="roi-gmv" min="20" max="150" step="5" value="80" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Expected GMV Lift (%)</span>
+              <span class="control-val" id="roi-lift-val">+0.60%</span>
+            </label>
+            <input type="range" id="roi-lift" min="0.1" max="2.0" step="0.05" value="0.60" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Blended Retail Contribution Margin (%)</span>
+              <span class="control-val" id="roi-margin-val">8.0%</span>
+            </label>
+            <input type="range" id="roi-margin" min="3" max="20" step="0.5" value="8.0" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Incremental Ads Revenue Lift ($M/yr)</span>
+              <span class="control-val" id="roi-ads-val">$45M</span>
+            </label>
+            <input type="range" id="roi-ads" min="0" max="150" step="5" value="45" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Annual GPU Train + Online Serving COGS ($M/yr)</span>
+              <span class="control-val" id="roi-gpu-val">$24M</span>
+            </label>
+            <input type="range" id="roi-gpu" min="4" max="80" step="2" value="24" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Eng &amp; Science Fully-Loaded Team Cost ($M/yr)</span>
+              <span class="control-val" id="roi-eng-val">$14M</span>
+            </label>
+            <input type="range" id="roi-eng" min="4" max="35" step="1" value="14" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📈 CFO Approval Dashboard</div>
+              <div class="card-subtitle">Real-time P&amp;L economics comparing incremental profit against GPU + Headcount burn.</div>
+            </div>
+            <span class="badge badge-green" id="roi-verdict-badge">✅ CFO APPROVED</span>
+          </div>
+
+          <div class="grid-4">
+            <div class="kpi-tile">
+              <div class="kpi-label">Incremental Profit</div>
+              <div class="kpi-num" id="roi-profit">$70.9M</div>
+              <div class="kpi-sub">Retail margin + Ads (72%)</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Total Annual Cost</div>
+              <div class="kpi-num" id="roi-cost">$38.0M</div>
+              <div class="kpi-sub">GPU COGS + Team</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Net Annual Value</div>
+              <div class="kpi-num" id="roi-net">+$32.9M</div>
+              <div class="kpi-sub">Steady-state contribution</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">ROI Multiple</div>
+              <div class="kpi-num" id="roi-mult">1.87x</div>
+              <div class="kpi-sub" id="roi-payback">Payback: ~6.4 mo</div>
+            </div>
+          </div>
+
+          <div class="roi-chart" id="roi-chart"></div>
+          <div id="roi-insight-box"></div>
+        </div>
+      </div>
+
+      <!-- Metric Hierarchy Table -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎯 The 4-Layer Metric Hierarchy &amp; Guardrail Contract</div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Search</th>
+                <th>RecSys</th>
+                <th>Sponsored Ads</th>
+                <th>Why Principal PMs Enforce It</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Offline Proxy</strong></td>
+                <td>NDCG@10, Recall@100</td>
+                <td>HitRate@20, Intra-list Diversity</td>
+                <td>LogLoss, Calibration (ECE)</td>
+                <td>Fast 24h iteration before burning online traffic</td>
+              </tr>
+              <tr>
+                <td><strong>2. Online Primary</strong></td>
+                <td>Search-to-Order Rate, GMV/Session</td>
+                <td>Attributed ATC, Items/Basket</td>
+                <td>Ad RPM, Advertiser ROAS</td>
+                <td>Direct lever for A/B ramp decisions</td>
+              </tr>
+              <tr>
+                <td><strong>3. Guardrails (Veto)</strong></td>
+                <td>P99 &lt; 80ms, Zero-Result Rate</td>
+                <td>Return Rate, Out-of-Stock clicks</td>
+                <td>Organic Cannibalization, Ad Fatigue</td>
+                <td>Any red guardrail auto-halts ramp regardless of GMV</td>
+              </tr>
+              <tr>
+                <td><strong>4. Long-Term North Star</strong></td>
+                <td colspan="3"><strong>90-Day Omnichannel Customer Retention + Net Contribution Margin (after GPU COGS)</strong></td>
+                <td>Measured via 2% Global Long-Term Holdout</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="drawer-roi"></div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 5: STAKEHOLDER POLITICS & COMMS
+         ==================================================================== -->
+    <section id="tab-stakeholders" class="tab-panel">
+      <div class="tab-hero">
+        <div>
+          <span class="hero-tag">🤝 Module 5 · Influence Without Authority</span>
+          <h1>Stakeholder Politics, Org Design &amp; Executive Comms</h1>
+          <p>
+            At Principal PM level, technical brilliance is table stakes. Your real job is aligning 6+ VP organizations with competing OKRs, turning skeptical domain teams into design partners, and keeping SVPs confident through turbulent ML cycles.
+          </p>
+        </div>
+        <div class="hero-stat-pill">
+          <div class="stat-label">Principal PM Superpower</div>
+          <div class="stat-value">Shared OKRs &gt; Mandates</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Top-down mandates create passive resistance; co-owned KPIs create pull.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🕵️ Stakeholder Objection Decoder</div>
+            <div class="card-subtitle">Click any executive or partner persona to see their hidden anxieties, #1 objection, and the exact Principal PM pitch that wins them over.</div>
+          </div>
+        </div>
+        <div class="stakeholder-grid" id="stakeholder-grid"></div>
+        <div id="stakeholder-detail" class="card" style="background:var(--surface-alt); margin-bottom:0;"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">🗓️ Principal PM Operating Cadence</div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Forum</th><th>Cadence</th><th>Audience</th><th>Principal PM Output</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Science &amp; Infra Sync</strong></td>
+                  <td>Weekly</td>
+                  <td>Staff Sci, MLE, DE Leads</td>
+                  <td>Unblock data/GPU bottlenecks; review offline eval curves</td>
+                </tr>
+                <tr>
+                  <td><strong>Cross-Domain SteerCo</strong></td>
+                  <td>Bi-weekly</td>
+                  <td>Search, RecSys, Ads Directors</td>
+                  <td>Resolve metric trade-offs; sign off on ramp gates &amp; holdouts</td>
+                </tr>
+                <tr>
+                  <td><strong>VP / SVP QBR</strong></td>
+                  <td>Monthly / Qtr</td>
+                  <td>VP Tech, VP WMC, Finance</td>
+                  <td>1-page RAG status, TTFD tracking, explicit "Decision Needed" asks</td>
+                </tr>
+                <tr>
+                  <td><strong>Pre-Mortem &amp; Demo Day</strong></td>
+                  <td>Every 6 wks</td>
+                  <td>All Stakeholders</td>
+                  <td>Live before/after query &amp; feed demos to build visceral momentum</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">📝 How to Write an Executive RAG Update</div>
+          <div class="callout callout-warn">
+            <strong>Never bury bad news in "Green-washing"</strong>
+            If GPU delivery slipped 3 weeks, mark Schedule <strong>AMBER</strong> immediately with: (1) Root cause in 1 line, (2) Impact on Holiday Freeze, (3) Two options with your clear recommendation.
+          </div>
+          <ul class="tp-list">
+            <li><strong>Lead with the Headline &amp; Ask:</strong> "Status: AMBER. Decision needed by Friday: Approve $1.2M spot burst or defer Ads v2 adapter to Q1."</li>
+            <li><strong>Show Business Receipts, Not Loss Curves:</strong> Replace "perplexity dropped 0.14" with "long-tail search zero-result rate dropped 18% in shadow eval."</li>
+            <li><strong>Give Credit Loudly:</strong> Name the Search and Ads partner engineers in VP readouts — they will fight for your roadmap next quarter.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="drawer-stakeholders"></div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 6: CRISIS SIMULATOR & RISK REGISTER
+         ==================================================================== -->
+    <section id="tab-crisis" class="tab-panel">
+      <div class="tab-hero">
+        <div>
+          <span class="hero-tag">🔥 Module 6 · War-Room Decision Making</span>
+          <h1>Choose-Your-Own Principal PM Crisis Simulator</h1>
+          <p>
+            Foundation Model programs rarely fail because of a bad transformer layer — they fail when a crisis hits and the PM freezes, escalates blindly, or caves to the loudest VP. Play through 5 realistic war-room crises to earn XP and sharpen your executive instincts!
+          </p>
+        </div>
+        <div class="hero-stat-pill">
+          <div class="stat-label">Crisis Score</div>
+          <div class="stat-value" id="crisis-score-display">0 / 5 Solved</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Optimal Principal calls earn +60 XP each.</div>
+        </div>
+      </div>
+
+      <div class="card" id="crisis-arena">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="crisis-title">Scenario 1 of 5</div>
+            <div class="card-subtitle" id="crisis-meta">High-Stakes War Room</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" id="crisis-prev">← Prev</button>
+            <button class="btn btn-primary" id="crisis-next">Next Crisis →</button>
+          </div>
+        </div>
+        <div id="crisis-body"></div>
+      </div>
+
+      <!-- Pre-Mortem Risk Register -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🛡️ Foundation Model Pre-Mortem Risk Register</div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Risk Category</th>
+                <th>Failure Mode</th>
+                <th>Impact</th>
+                <th>Early Warning Signal</th>
+                <th>Principal PM Mitigation Playbook</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-red">Schedule</span></td>
+                <td>Pre-training misses Q3 Holiday Code Freeze</td>
+                <td>Critical</td>
+                <td>Data pipeline slips &gt;2 wks in Month 2</td>
+                <td>Pre-authorize "Embeddings-Only" fallback for Q4; defer full online swap to Jan</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-amber">Technical</span></td>
+                <td>Offline NDCG +4%, Online GMV flat/negative</td>
+                <td>High</td>
+                <td>Offline eval lacks latency/position-bias replay</td>
+                <td>Invest in counterfactual IPS/DR eval &amp; shadow latency tests at Gate 2</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-violet">Revenue/Ads</span></td>
+                <td>Shared backbone update breaks Ads pCTR calibration</td>
+                <td>Critical</td>
+                <td>ECE drift &gt;0.5% in shadow auction replay</td>
+                <td>Freeze shared backbone quarterly; isolate Ads isotonic calibration layer</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-blue">Org / Adoption</span></td>
+                <td>Search &amp; RecSys teams resist migration ("NIH")</td>
+                <td>High</td>
+                <td>Partner teams keep shipping competing models</td>
+                <td>Co-own OKRs, offer 1-click SDK + shared GPU subsidy, run public benchmark leaderboard</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-green">Economics</span></td>
+                <td>Online GPU inference cost wipes out GMV margin</td>
+                <td>High</td>
+                <td>Cost per 1M requests &gt; 25% of incremental profit</td>
+                <td>Tiered serving: FM on top-200 candidates only + INT8/FP8 distillation + semantic caching</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="drawer-crisis"></div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 7: PLATFORM STRATEGY & BUILD VS BUY
+         ==================================================================== -->
+    <section id="tab-platform" class="tab-panel">
+      <div class="tab-hero">
+        <div>
+          <span class="hero-tag">🏗️ Module 7 · Platform &amp; Ecosystem Strategy</span>
+          <h1>Build vs. Open-Weight vs. Buy &amp; Internal Platform Adoption</h1>
+          <p>
+            A Foundation Model for Search, RecSys, and Ads is not a single feature — it's an <strong>internal platform product</strong>. Your customers are internal Search, RecSys, and Ads engineering teams. If adoption is painful, your model dies on the shelf.
+          </p>
+        </div>
+        <div class="hero-stat-pill">
+          <div class="stat-label">Winning Hybrid Pattern</div>
+          <div class="stat-value">Open-Weight Text + Custom Behavior</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Never train English from scratch; train behavior on proprietary data.</div>
+        </div>
+      </div>
+
+      <div class="grid-sidebar">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px;">🧭 Build vs. Open-Weight vs. Buy Scorer</div>
+          <p class="card-subtitle" style="margin-bottom:14px;">Weight how much each factor matters for your specific use case (e.g., Catalog Query Understanding vs. Behavioral User Sequence Modeling).</p>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Proprietary Behavioral Data Moat</span>
+              <span class="control-val" id="pb-moat-val">9 / 10</span>
+            </label>
+            <input type="range" id="pb-moat" min="1" max="10" value="9" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Ultra-Low Latency &amp; High QPS (100k+ QPS)</span>
+              <span class="control-val" id="pb-qps-val">9 / 10</span>
+            </label>
+            <input type="range" id="pb-qps" min="1" max="10" value="9" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Data Privacy / Ads IP Sensitivity</span>
+              <span class="control-val" id="pb-priv-val">8 / 10</span>
+            </label>
+            <input type="range" id="pb-priv" min="1" max="10" value="8" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Urgency / Time-to-Market Pressure</span>
+              <span class="control-val" id="pb-speed-val">6 / 10</span>
+            </label>
+            <input type="range" id="pb-speed" min="1" max="10" value="6" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>General World / Language Knowledge Need</span>
+              <span class="control-val" id="pb-lang-val">5 / 10</span>
+            </label>
+            <input type="range" id="pb-lang" min="1" max="10" value="5" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏆 Recommended Strategy</div>
+            <span class="badge badge-blue" id="pb-rec-badge">Hybrid Architecture</span>
+          </div>
+          <div id="pb-result-box"></div>
+
+          <h3 style="font-size:1rem; margin:18px 0 10px;">🚀 The "Golden Path" for Internal Platform Adoption</h3>
+          <div class="grid-3">
+            <div class="kpi-tile">
+              <div class="kpi-label">1. Zero-Friction Onboarding</div>
+              <div style="font-size:0.82rem; margin-top:6px;">Provide a self-serve Embedding API &amp; LoRA fine-tuning template so a Search MLE can run a shadow test in <strong>&lt;2 days</strong>, not 6 weeks.</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">2. Clear SLA &amp; Versioning</div>
+              <div style="font-size:0.82rem; margin-top:6px;">Publish semantic versions (<code>FM-v1.2</code>) with 90-day deprecation windows and automated calibration regression checks before any upgrade.</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">3. Lighthouse First</div>
+              <div style="font-size:0.82rem; margin-top:6px;">Don't mandate 10 teams on Day 1. Co-build with 1 hungry lighthouse team (e.g., Cold-Start RecSys), publish their +1.4% GMV win, and create organic FOMO.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="drawer-platform"></div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 8: MOCK INTERVIEW & CHEAT SHEET
+         ==================================================================== -->
+    <section id="tab-interview" class="tab-panel">
+      <div class="tab-hero">
+        <div>
+          <span class="hero-tag">🎤 Module 8 · Interview Readiness</span>
+          <h1>Principal PM Mock Interview Arena &amp; Executive Cheat Sheet</h1>
+          <p>
+            Test your instincts with rapid-fire Principal PM interview drills, review the exact rubric interviewers use to distinguish <strong>Senior PM vs. Principal PM</strong>, and arm yourself with high-signal questions for the Walmart hiring panel.
+          </p>
+        </div>
+        <div class="hero-stat-pill">
+          <div class="stat-label">Drill Accuracy</div>
+          <div class="stat-value" id="quiz-score-display">0 / 12 Answered</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Correct answers award +40 XP!</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Rapid-Fire Quiz -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">⚡ Rapid-Fire Principal PM Drill</div>
+              <div class="card-subtitle" id="quiz-counter">Question 1 of 12</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-secondary" id="quiz-prev">← Prev</button>
+              <button class="btn btn-primary" id="quiz-next">Next →</button>
+            </div>
+          </div>
+          <div id="quiz-container"></div>
+        </div>
+
+        <!-- Senior vs Principal Signal Matrix -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">📊 Interview Rubric: Senior PM vs. Principal PM Signal</div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Dimension</th><th>Senior PM (L5/L6)</th><th>Principal PM (L7/Principal)</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Scheduling</strong></td>
+                  <td>Tracks Jira velocity &amp; sprint dates</td>
+                  <td>Designs Dual-Track roadmaps, Stage-Gates, Holiday Freeze fallbacks &amp; P50/P90 buffers</td>
+                </tr>
+                <tr>
+                  <td><strong>LOE Sizing</strong></td>
+                  <td>Asks Eng "how long?" and adds 20%</td>
+                  <td>Decomposes 80% hidden systems work (data, eval, distillation, Ads wall) &amp; spots Brooks's Law</td>
+                </tr>
+                <tr>
+                  <td><strong>Cross-Domain</strong></td>
+                  <td>Optimizes their own surface's KPI</td>
+                  <td>Resolves Search/RecSys/Ads P&amp;L tensions via shared trunk + sovereign heads &amp; global holdouts</td>
+                </tr>
+                <tr>
+                  <td><strong>Business Case</strong></td>
+                  <td>Pitches GMV or CTR lift</td>
+                  <td>Models contribution margin net of GPU COGS, payback period &amp; Ads margin subsidy</td>
+                </tr>
+                <tr>
+                  <td><strong>Ambiguity</strong></td>
+                  <td>Executes an assigned charter</td>
+                  <td>Defines the 2-year vision, secures CapEx, and turns skeptical VP orgs into co-owners</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Killer Questions to Ask the Panel -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🎯 8 High-Signal Questions to Ask the Walmart Hiring Panel</div>
+            <div class="card-subtitle">Filter by interviewer persona or keyword.</div>
+          </div>
+        </div>
+        <input type="text" id="panel-q-search" class="search-input" placeholder="Search questions (e.g., Ads, GPU, Search, org, freeze, data)..." />
+        <div class="grid-2" id="panel-questions-grid"></div>
+      </div>
+
+      <div id="drawer-interview"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
