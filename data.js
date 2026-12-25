@@ -2,6 +2,141 @@
    Foundation Model Principal PM Playbook — Content & Scenario Data
    ========================================================================== */
 
+const DECISION_ROADMAP = [
+  {
+    id: "phase-0",
+    pill: "0. Before Kickoff (M-2 → M0)",
+    headline: "Lock the Money, GPUs & Lighthouse Partner",
+    timing: "6–12 weeks BEFORE training starts",
+    forum: "VP / Finance CapEx Review",
+    decisions: [
+      "Which single domain goes first as the 'lighthouse' (usually RecSys or Long-Tail Search — not all 3 at once)?",
+      "How much GPU budget is committed upfront (Tranche 1 pilot) vs. gated on proof?",
+      "Are we fine-tuning an open-weight model for text/catalog and building custom only for shopper behavior?"
+    ],
+    owners: [
+      "<strong>Final Call:</strong> VP of Tech + VP Finance (for GPU CapEx)",
+      "<strong>Recommender / Driver:</strong> Principal PM + Distinguished Scientist",
+      "<strong>Must Sign Off:</strong> ML Infra Director (confirms GPUs actually exist on the schedule)"
+    ],
+    watchouts: [
+      "Kicking off without reserved GPUs — waiting 8 weeks in a hardware queue kills the whole year's plan.",
+      "Signing up for a 'Big Bang' 3-domain launch instead of picking one hungry lighthouse partner."
+    ],
+    goRule: "Signed 1-page charter, locked Tranche-1 GPU quota, and 1 named lighthouse partner VP."
+  },
+  {
+    id: "phase-1",
+    pill: "1. Setup & Data (M1–M2)",
+    headline: "Agree on Data Boundaries, Privacy & How We Measure Success",
+    timing: "Weeks 1–8 (Gate 0)",
+    forum: "Cross-Domain SteerCo + Legal Review",
+    decisions: [
+      "Which data sources can legally feed the shared model (e.g., exclude Pharmacy/PII and keep proprietary Ads signals isolated)?",
+      "What is the agreed 'scorecard' (offline metrics + live guardrails) that Search, RecSys, and Ads all trust?",
+      "Phase-1 data freshness: start with cheaper overnight batch (Spark) or invest in real-time streams (Kafka/Flink) now?"
+    ],
+    owners: [
+      "<strong>Final Call:</strong> Privacy Legal (data walls) + Search/RecSys/Ads Directors (metric contract)",
+      "<strong>Recommender / Driver:</strong> Principal PM + Staff Data Engineer",
+      "<strong>Must Sign Off:</strong> Experimentation Platform Lead (confirms eval harness is unbiased)"
+    ],
+    watchouts: [
+      "Skipping Legal review until Month 6 — forces an expensive full retrain from scratch.",
+      "Disagreeing on success metrics *after* the model finishes training ('moving the goalposts')."
+    ],
+    goRule: "Written Data & Privacy sign-off + live offline scorecard agreed by all 3 domain leads."
+  },
+  {
+    id: "phase-2",
+    pill: "2. First Proof (M3–M4)",
+    headline: "Prove the Model Works & Ship the First Business Win",
+    timing: "Months 3–4 (Gate 1 + Track B Launch)",
+    forum: "Monthly VP QBR",
+    decisions: [
+      "Does the 10% pilot clearly beat our legacy models enough to unlock Tranche-2 full pre-training GPUs?",
+      "Should we ship fast 'frozen embeddings' into existing legacy rankers right now for an early Month-4 revenue win?",
+      "If accuracy is flat, do we fix data quality first instead of throwing more GPUs at a bigger model?"
+    ],
+    owners: [
+      "<strong>Final Call:</strong> VP of Tech + VP Finance (unlocks Tranche-2 compute)",
+      "<strong>Recommender / Driver:</strong> Principal PM + Applied Science Lead",
+      "<strong>Must Sign Off:</strong> Lighthouse Domain PM (accepts Track-B embeddings into their sprint)"
+    ],
+    watchouts: [
+      "Going dark for 6 months with zero visible business wins — executives lose patience and cut funding.",
+      "Sunk-cost fallacy: scaling up a bigger model when the 10% pilot hasn't proven clear lift."
+    ],
+    goRule: "Pilot beats baseline on agreed scorecard AND Track-B quick win is queued for live traffic."
+  },
+  {
+    id: "phase-3",
+    pill: "3. Speed & Safety (M5–M6)",
+    headline: "Make It Fast, Affordable & Safe for Live Traffic",
+    timing: "Months 5–6 (Gate 2)",
+    forum: "Production Readiness & Shadow Review",
+    decisions: [
+      "Does the fast 'student' (distilled) model hit our speed target (<40ms) and stay inside our GPU serving cost budget?",
+      "Does Ads Shadow Auction Replay show ad pricing accuracy stayed within 0.3%?",
+      "Are we still safely ahead of the Oct 15 Holiday Code Freeze — or do we trigger our Q4 fallback plan now?"
+    ],
+    owners: [
+      "<strong>Final Call:</strong> ML Infra / SRE Director (speed & stability) + Walmart Connect Science Lead (Ads pricing)",
+      "<strong>Recommender / Driver:</strong> Principal PM + Staff Serving MLE",
+      "<strong>Must Sign Off:</strong> Release Management (Holiday Freeze calendar check)"
+    ],
+    watchouts: [
+      "Ignoring GPU serving bills until launch — a model that costs more to serve than the profit it adds gets killed by Finance.",
+      "Waiting until October to admit a schedule slip into Holiday Freeze instead of calling it in August."
+    ],
+    goRule: "Shadow traffic passes speed (<40ms), cost cap, and Ads pricing checks with 1-click rollback tested."
+  },
+  {
+    id: "phase-4",
+    pill: "4. Live Ramp (M7–M8)",
+    headline: "Gradual Rollout & Real-World Trade-Off Calls",
+    timing: "Months 7–8 (Gates 3 & 4)",
+    forum: "Weekly Launch War Room",
+    decisions: [
+      "At 1% and 10% live traffic: are all veto guardrails green (speed, zero-results, out-of-stock clicks, ad fatigue)?",
+      "If Search wins (+0.9% conversion) while Ads needs calibration tuning, do we decouple releases so Search keeps ramping?",
+      "Is the incremental profit audited against the 2% Global Holdout strong enough to ramp to 100%?"
+    ],
+    owners: [
+      "<strong>Final Call:</strong> Domain VP (Search / RecSys / Ads — each owns their own traffic ramp)",
+      "<strong>Recommender / Driver:</strong> Principal PM + Experimentation Analytics Lead",
+      "<strong>Must Sign Off:</strong> Finance Analytics (verifies incremental contribution margin)"
+    ],
+    watchouts: [
+      "Ramping past a red latency or out-of-stock guardrail just to hit a quarterly OKR date.",
+      "Letting one domain's issue block another domain's proven win because releases weren't decoupled."
+    ],
+    goRule: "Statistically significant lift on primary KPIs, zero red guardrails, and positive net margin after GPU costs."
+  },
+  {
+    id: "phase-5",
+    pill: "5. Scale & Sustain (M9+)",
+    headline: "100% Launch, Legacy Cleanup & Next-Year Roadmap",
+    timing: "Month 9+ (Gate 5)",
+    forum: "Quarterly Executive Business Review",
+    decisions: [
+      "What is the exact retirement date for the old legacy models so we actually reclaim their GPU/maintenance savings?",
+      "What is our predictable upgrade cadence (e.g., quarterly backbone refresh) so partner teams aren't surprised?",
+      "Based on audited 90-day holdout ROI, what earns funding next year (e.g., multi-modal images, store-pickup personalization)?"
+    ],
+    owners: [
+      "<strong>Final Call:</strong> SVP of Tech + Partner Domain VPs",
+      "<strong>Recommender / Driver:</strong> Principal PM",
+      "<strong>Must Sign Off:</strong> Engineering Managers (commit sprint capacity to retire legacy stacks)"
+    ],
+    watchouts: [
+      "Launching the new FM without turning off old models — you end up paying double infra cost forever.",
+      "Pushing unannounced model refreshes that silently break downstream Ads or Search tuning."
+    ],
+    goRule: "100% GA live, legacy deprecation calendar signed, and published versioning SLA for partner teams."
+  }
+];
+
 const STAGE_GATES = [
   {
     num: "GATE 0 · M1",

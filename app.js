@@ -409,7 +409,59 @@ function updateGanttSimulator() {
   }
 }
 
+function renderDecisionRoadmap(activeId) {
+  const pillsEl = document.getElementById("decision-phase-pills");
+  const detailEl = document.getElementById("decision-phase-detail");
+  if (!pillsEl || !detailEl) return;
+
+  const current = DECISION_ROADMAP.find(p => p.id === activeId) || DECISION_ROADMAP[0];
+
+  pillsEl.innerHTML = DECISION_ROADMAP.map(
+    p => `
+    <button class="phase-pill ${p.id === current.id ? "active" : ""}" data-phase="${p.id}" type="button">
+      ${p.pill}
+    </button>
+  `
+  ).join("");
+
+  pillsEl.querySelectorAll(".phase-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      renderDecisionRoadmap(btn.dataset.phase);
+      awardXP("explore_decisions", 25, "Mapped Program Decisions & Watch-Outs");
+    });
+  });
+
+  detailEl.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <div>
+        <h3 style="font-family:var(--font-display); font-size:1.12rem;">${current.headline}</h3>
+        <div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">
+          <strong>When:</strong> ${current.timing} · <strong>Where:</strong> ${current.forum}
+        </div>
+      </div>
+      <span class="badge badge-green">🚦 Go Rule: ${current.goRule}</span>
+    </div>
+    <div class="decision-card-grid">
+      <div class="decision-box" style="border-top:3px solid var(--spark-blue);">
+        <h4>🧭 Key Calls to Make</h4>
+        <ul>${current.decisions.map(d => `<li>${d}</li>`).join("")}</ul>
+      </div>
+      <div class="decision-box" style="border-top:3px solid var(--violet);">
+        <h4>👤 Who Makes the Call</h4>
+        <ul>${current.owners.map(o => `<li>${o}</li>`).join("")}</ul>
+      </div>
+    </div>
+    <div class="callout callout-danger" style="margin-top:14px; margin-bottom:0;">
+      <strong>⚠️ Watch-Out Points (Where Programs Commonly Stumble)</strong>
+      <ul style="margin:6px 0 0 18px;">
+        ${current.watchouts.map(w => `<li>${w}</li>`).join("")}
+      </ul>
+    </div>
+  `;
+}
+
 function initSchedulingTab() {
+  renderDecisionRoadmap(DECISION_ROADMAP[0].id);
   renderStageGates();
   ["sched-strategy", "sched-scale", "sched-multimodal", "sched-privacy", "sched-freeze", "sched-gpu"].forEach(id => {
     document.getElementById(id).addEventListener("change", () => {
