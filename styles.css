@@ -1303,15 +1303,27 @@ table.data-table tr:hover td {
   box-shadow: 0 14px 30px rgba(0, 79, 154, 0.48);
 }
 
+.vf-header-btn {
+  background: var(--spark-yellow) !important;
+  color: var(--navy) !important;
+  border-color: var(--spark-yellow) !important;
+  font-weight: 800 !important;
+  box-shadow: 0 3px 10px rgba(255, 194, 32, 0.35);
+}
+
+.vf-header-btn:hover {
+  filter: brightness(1.05);
+}
+
 .vf-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(4, 30, 66, 0.48);
+  background: rgba(4, 30, 66, 0.52);
   backdrop-filter: blur(4px);
   z-index: 1100;
   display: none;
-  align-items: flex-end;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
   padding: 20px;
 }
 

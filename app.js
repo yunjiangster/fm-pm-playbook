@@ -1167,6 +1167,8 @@ function initVoiceFeedback() {
     });
   });
 
+  let stopResolve = null;
+
   function stopRecording() {
     isRecording = false;
     clearInterval(recTimer);
@@ -1177,9 +1179,18 @@ function initVoiceFeedback() {
       recognition = null;
     }
     if (mediaRecorder && mediaRecorder.state !== "inactive") {
-      try { mediaRecorder.stop(); } catch {}
+      return new Promise(resolve => {
+        stopResolve = resolve;
+        try {
+          mediaRecorder.stop();
+        } catch {
+          stopResolve = null;
+          resolve();
+        }
+      });
     }
-    statusEl.textContent = "Recording captured — ready to send!";
+    statusEl.textContent = "Ready to send!";
+    return Promise.resolve();
   }
 
   async function startRecording() {
@@ -1189,32 +1200,42 @@ function initVoiceFeedback() {
     previewEl.innerHTML = "";
     baseTextBeforeRec = textEl.value.trim();
 
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const preferredTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
-      const mimeType = preferredTypes.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
-      recordedMime = mimeType || "audio/webm";
-      mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    let micOk = false;
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const preferredTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+        const mimeType = preferredTypes.find(t => MediaRecorder.isTypeSupported(t)) || "";
+        recordedMime = mimeType || "audio/webm";
+        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
 
-      mediaRecorder.ondataavailable = ev => {
-        if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
-      };
-      mediaRecorder.onstop = () => {
-        stream.getTracks().forEach(t => t.stop());
-        if (audioChunks.length > 0) {
-          recordedBlob = new Blob(audioChunks, { type: recordedMime });
-          const url = URL.createObjectURL(recordedBlob);
-          previewEl.innerHTML = `<audio controls src="${url}" style="width:100%; height:36px;"></audio>`;
-          previewEl.style.display = "block";
-        }
-      };
-      mediaRecorder.start();
-    } catch (err) {
-      statusEl.textContent = "Mic permission denied — you can still type below.";
-      return;
+        mediaRecorder.ondataavailable = ev => {
+          if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+        };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          if (audioChunks.length > 0) {
+            recordedBlob = new Blob(audioChunks, { type: recordedMime });
+            const url = URL.createObjectURL(recordedBlob);
+            previewEl.innerHTML = `<audio controls src="${url}" style="width:100%; height:36px;"></audio>`;
+            previewEl.style.display = "block";
+            statusEl.textContent = "✅ Voice clip recorded — ready to send!";
+          }
+          if (stopResolve) {
+            const fn = stopResolve;
+            stopResolve = null;
+            fn();
+          }
+        };
+        mediaRecorder.start(500);
+        micOk = true;
+      } catch (err) {
+        statusEl.textContent = `Mic blocked (${err.name || "permission"}) — open in Chrome/Safari or type below.`;
+      }
     }
 
-    // Also run Web Speech API for live transcription when supported
+    // Start live Speech-to-Text slightly after MediaRecorder to avoid macOS/iOS mic contention
+    let srOk = false;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SR) {
       try {
@@ -1233,15 +1254,31 @@ function initVoiceFeedback() {
           const combined = [baseTextBeforeRec, (finalStr + interimStr).trim()].filter(Boolean).join(" ");
           textEl.value = combined;
         };
-        recognition.onerror = () => {};
-        recognition.start();
+        recognition.onerror = ev => {
+          if (micOk) {
+            statusEl.textContent = "Recording audio clip (live text unavailable in this browser — audio will still be saved!).";
+          } else {
+            statusEl.textContent = `Voice unavailable (${ev.error}) — open in Chrome/Safari or type your note below.`;
+          }
+        };
+        setTimeout(() => {
+          if (isRecording && recognition) {
+            try { recognition.start(); } catch {}
+          }
+        }, micOk ? 180 : 0);
+        srOk = true;
       } catch {}
+    }
+
+    if (!micOk && !srOk) {
+      statusEl.textContent = "Mic not supported in this window — open in Chrome/Safari or type below.";
+      return;
     }
 
     isRecording = true;
     recStartMs = Date.now();
     micBtn.classList.add("recording");
-    statusEl.textContent = "Listening... tap button again to stop.";
+    statusEl.textContent = micOk ? "🔴 Listening & recording audio... tap again to stop." : "🔴 Listening (speech-to-text)... tap again to stop.";
     const updateTimer = () => {
       const sec = Math.floor((Date.now() - recStartMs) / 1000);
       const m = Math.floor(sec / 60);
@@ -1268,8 +1305,7 @@ function initVoiceFeedback() {
 
   sendBtn.addEventListener("click", async () => {
     if (isRecording) {
-      stopRecording();
-      await new Promise(r => setTimeout(r, 350));
+      await stopRecording();
     }
 
     const transcript = textEl.value.trim();
