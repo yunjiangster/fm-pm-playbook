@@ -1346,6 +1346,62 @@ table.data-table tr:hover td {
   margin-top: auto;
 }
 
+/* Interactive SVG Architecture Diagram (Tab 8) */
+.arch-diagram-wrap {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  overflow-x: auto;
+  margin: 14px 0;
+}
+
+.arch-diagram-wrap svg {
+  width: 100%;
+  min-width: 760px;
+  height: auto;
+  display: block;
+}
+
+.svg-stage {
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.svg-stage.dimmed {
+  opacity: 0.24;
+  filter: grayscale(0.6);
+}
+
+.arch-step-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.arch-step-btn {
+  background: var(--surface-alt);
+  border: 2px solid var(--border);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 8px 13px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.arch-step-btn:hover {
+  border-color: var(--spark-blue);
+}
+
+.arch-step-btn.active {
+  background: var(--spark-blue);
+  border-color: var(--spark-blue);
+  color: #ffffff;
+}
+
 @media (max-width: 720px) {
   .jargon-grid { grid-template-columns: 1fr; }
   .tab-hero { flex-direction: column; }

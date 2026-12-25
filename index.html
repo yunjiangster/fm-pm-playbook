@@ -933,6 +933,167 @@
         </div>
       </div>
 
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🗺️ Visual Deep Dive: How "Engagement-Aligned" Semantic IDs Actually Work</div>
+            <div class="card-subtitle">Click through the 3 stages to see how a brand-new item with ZERO clicks gets a smart 3-part Semantic ID that already knows what shoppers buy together.</div>
+          </div>
+          <span class="badge badge-green">Best-of-Both-Worlds Architecture</span>
+        </div>
+
+        <div class="arch-step-bar" id="semid-step-bar">
+          <button class="arch-step-btn active" data-stage="all" type="button">🔍 Full Pipeline</button>
+          <button class="arch-step-btn" data-stage="1" type="button">1️⃣ Stage 1: Offline Alignment (Training)</button>
+          <button class="arch-step-btn" data-stage="2" type="button">2️⃣ Stage 2: Cut Cord &amp; Assign 3-Part ID</button>
+          <button class="arch-step-btn" data-stage="3" type="button">3️⃣ Stage 3: Day-0 New SKU (Production)</button>
+        </div>
+
+        <div class="arch-diagram-wrap">
+          <svg viewBox="0 0 1040 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Engagement-Aligned Content Semantic ID Architecture Diagram">
+            <defs>
+              <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0071dc" />
+              </marker>
+              <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+              </marker>
+              <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+              </marker>
+            </defs>
+
+            <!-- STAGE 1: OFFLINE TRAINING ALIGNMENT -->
+            <g class="svg-stage" id="svg-stage-1">
+              <rect x="12" y="14" width="330" height="382" rx="16" fill="#e6f1fc" fill-opacity="0.45" stroke="#0071dc" stroke-width="2" />
+              <rect x="26" y="26" width="302" height="30" rx="8" fill="#0071dc" />
+              <text x="177" y="46" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">STAGE 1: OFFLINE TRAINING (ALIGN MAP)</text>
+
+              <!-- Catalog Input -->
+              <rect x="30" y="72" width="136" height="68" rx="10" fill="#ffffff" stroke="#0071dc" stroke-width="1.5" />
+              <text x="98" y="93" text-anchor="middle" fill="#0f172a" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">📦 Catalog Features</text>
+              <text x="98" y="110" text-anchor="middle" fill="#475569" font-family="Plus Jakarta Sans, sans-serif" font-size="10">Title, Image, Brand,</text>
+              <text x="98" y="124" text-anchor="middle" fill="#475569" font-family="Plus Jakarta Sans, sans-serif" font-size="10">Category, Price</text>
+
+              <!-- Engagement Input -->
+              <rect x="186" y="72" width="140" height="68" rx="10" fill="#fff7db" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="256" y="93" text-anchor="middle" fill="#0f172a" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">👥 Past Behavior</text>
+              <text x="256" y="110" text-anchor="middle" fill="#92400e" font-family="Plus Jakarta Sans, sans-serif" font-size="10">Co-purchased SKUs</text>
+              <text x="256" y="124" text-anchor="middle" fill="#92400e" font-family="Plus Jakarta Sans, sans-serif" font-size="10">(e.g. Chips + Salsa)</text>
+
+              <!-- Arrows down -->
+              <line x1="98" y1="140" x2="98" y2="168" stroke="#0071dc" stroke-width="2" marker-end="url(#arrow-blue)" />
+              <line x1="256" y1="140" x2="256" y2="168" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" />
+
+              <!-- Content Encoder -->
+              <rect x="30" y="172" width="136" height="64" rx="10" fill="#0071dc" />
+              <text x="98" y="198" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Content Encoder</text>
+              <text x="98" y="216" text-anchor="middle" fill="#dbeafe" font-family="Plus Jakarta Sans, sans-serif" font-size="10">(Trainable Student)</text>
+
+              <!-- Frozen Engagement Teacher -->
+              <rect x="186" y="172" width="140" height="64" rx="10" fill="#f59e0b" />
+              <text x="256" y="198" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Behavior Teacher</text>
+              <text x="256" y="216" text-anchor="middle" fill="#fef3c7" font-family="Plus Jakarta Sans, sans-serif" font-size="10">(Frozen · Train Only!)</text>
+
+              <!-- Magnetic Pull Bridge -->
+              <rect x="36" y="256" width="284" height="66" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" />
+              <text x="178" y="278" text-anchor="middle" fill="#5b21b6" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">🧲 "Magnetic Pull" (Alignment Loss)</text>
+              <text x="178" y="295" text-anchor="middle" fill="#4c1d95" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">Teaches Content Encoder to place co-bought items</text>
+              <text x="178" y="310" text-anchor="middle" fill="#4c1d95" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">(Chips &amp; Salsa) close together on its map!</text>
+
+              <!-- Bottom note -->
+              <rect x="36" y="334" width="284" height="48" rx="8" fill="#ffffff" stroke="#cbd5e1" />
+              <text x="178" y="354" text-anchor="middle" fill="#0f172a" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700">✂️ After training: THROW AWAY Behavior Teacher!</text>
+              <text x="178" y="370" text-anchor="middle" fill="#475569" font-family="Plus Jakarta Sans, sans-serif" font-size="10">Its shopping wisdom is now baked inside Content Encoder.</text>
+            </g>
+
+            <!-- Arrow Stage 1 -> Stage 2 -->
+            <line x1="342" y1="204" x2="374" y2="204" stroke="#7c3aed" stroke-width="3" marker-end="url(#arrow-violet)" />
+
+            <!-- STAGE 2: RQ-VAE 3-PART POSTAL CODE -->
+            <g class="svg-stage" id="svg-stage-2">
+              <rect x="380" y="14" width="318" height="382" rx="16" fill="#ede9fe" fill-opacity="0.4" stroke="#7c3aed" stroke-width="2" />
+              <rect x="394" y="26" width="290" height="30" rx="8" fill="#7c3aed" />
+              <text x="539" y="46" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">STAGE 2: 3-PART POSTAL CODE (RQ-VAE)</text>
+
+              <!-- Trained Content Vector -->
+              <rect x="404" y="72" width="270" height="48" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5" />
+              <text x="539" y="93" text-anchor="middle" fill="#0f172a" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">📍 Aligned Content Vector ONLY</text>
+              <text x="539" y="109" text-anchor="middle" fill="#64748b" font-family="Plus Jakarta Sans, sans-serif" font-size="10">(Zero live engagement inputs needed!)</text>
+
+              <line x1="539" y1="120" x2="539" y2="142" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-violet)" />
+
+              <!-- Level 1 -->
+              <rect x="404" y="146" width="270" height="48" rx="9" fill="#ffffff" stroke="#0071dc" stroke-width="1.8" />
+              <rect x="414" y="156" width="54" height="28" rx="6" fill="#0071dc" />
+              <text x="441" y="175" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">14</text>
+              <text x="480" y="167" fill="#0f172a" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">Token 1: Broad Aisle (Coarse)</text>
+              <text x="480" y="183" fill="#475569" font-family="Plus Jakarta Sans, sans-serif" font-size="10">"Party Snacks &amp; Dips"</text>
+
+              <line x1="539" y1="194" x2="539" y2="210" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-violet)" />
+
+              <!-- Level 2 -->
+              <rect x="404" y="214" width="270" height="48" rx="9" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8" />
+              <rect x="414" y="224" width="54" height="28" rx="6" fill="#7c3aed" />
+              <text x="441" y="243" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">88</text>
+              <text x="480" y="235" fill="#0f172a" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">Token 2: Occasion Cluster</text>
+              <text x="480" y="251" fill="#475569" font-family="Plus Jakarta Sans, sans-serif" font-size="10">"Taco / Dip Night" (Chips + Salsa!)</text>
+
+              <line x1="539" y1="262" x2="539" y2="278" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-violet)" />
+
+              <!-- Level 3 -->
+              <rect x="404" y="282" width="270" height="48" rx="9" fill="#ffffff" stroke="#10b981" stroke-width="1.8" />
+              <rect x="414" y="292" width="54" height="28" rx="6" fill="#10b981" />
+              <text x="441" y="311" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">07</text>
+              <text x="480" y="303" fill="#0f172a" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">Token 3: Specific Niche</text>
+              <text x="480" y="319" fill="#475569" font-family="Plus Jakarta Sans, sans-serif" font-size="10">"Organic Lime Tortilla Chips"</text>
+
+              <!-- Final ID pill -->
+              <rect x="424" y="344" width="230" height="38" rx="19" fill="#041e42" />
+              <text x="539" y="368" text-anchor="middle" fill="#ffc220" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">Semantic ID = [14, 88, 07]</text>
+            </g>
+
+            <!-- Arrow Stage 2 -> Stage 3 -->
+            <line x1="698" y1="204" x2="730" y2="204" stroke="#10b981" stroke-width="3" marker-end="url(#arrow-green)" />
+
+            <!-- STAGE 3: DAY-0 COLD START PRODUCTION -->
+            <g class="svg-stage" id="svg-stage-3">
+              <rect x="736" y="14" width="292" height="382" rx="16" fill="#d1fae5" fill-opacity="0.4" stroke="#10b981" stroke-width="2" />
+              <rect x="750" y="26" width="264" height="30" rx="8" fill="#10b981" />
+              <text x="882" y="46" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">STAGE 3: DAY-0 COLD START (LIVE)</text>
+
+              <!-- Brand new SKU -->
+              <rect x="754" y="72" width="256" height="68" rx="10" fill="#ffffff" stroke="#10b981" stroke-width="1.8" />
+              <text x="882" y="94" text-anchor="middle" fill="#0f172a" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">✨ Brand-New SKU Uploaded</text>
+              <text x="882" y="111" text-anchor="middle" fill="#047857" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700">"New Brand X Lime Tortilla Chips"</text>
+              <text x="882" y="127" text-anchor="middle" fill="#ef4444" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="700">0 clicks · 0 orders · 0 history!</text>
+
+              <line x1="882" y1="140" x2="882" y2="168" stroke="#10b981" stroke-width="2" marker-end="url(#arrow-green)" />
+
+              <!-- Frozen Content Encoder + RQ-VAE -->
+              <rect x="754" y="172" width="256" height="58" rx="10" fill="#041e42" />
+              <text x="882" y="196" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Frozen Content Encoder + RQ-VAE</text>
+              <text x="882" y="214" text-anchor="middle" fill="#93c5fd" font-family="Plus Jakarta Sans, sans-serif" font-size="10">Reads ONLY Title + Image → Instant ID!</text>
+
+              <line x1="882" y1="230" x2="882" y2="256" stroke="#10b981" stroke-width="2" marker-end="url(#arrow-green)" />
+
+              <!-- Payoff box -->
+              <rect x="754" y="260" width="256" height="122" rx="10" fill="#ffffff" stroke="#10b981" stroke-width="1.8" />
+              <text x="882" y="283" text-anchor="middle" fill="#047857" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">🎯 Instant [14, 88, 07] Assigned!</text>
+              <text x="768" y="305" fill="#0f172a" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">✅ Recommended to Salsa buyers on Day 0</text>
+              <text x="768" y="325" fill="#0f172a" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">✅ ID never mutates when clicks change</text>
+              <text x="768" y="345" fill="#0f172a" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">✅ Zero circular loop with downstream Ads</text>
+              <text x="768" y="365" fill="#0f172a" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">✅ Works cleanly as FM input history token</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="semid-narration" class="callout" style="margin-bottom:0;">
+          <strong>💡 The Big Idea in 1 Sentence:</strong>
+          We borrow shopper behavior <em>only during training</em> to teach the catalog encoder which items belong together, then throw the behavior tower away — so at serving time, any brand-new SKU gets a behavior-smart 3-part ID using <strong>only</strong> its title and image!
+        </div>
+      </div>
+
       <div class="card" style="padding:16px 20px;">
         <input type="text" id="jargon-search" class="search-input" style="margin-bottom:0;" placeholder="Search any engineering term (e.g., Kafka, Flink, Spark, Transformer, LLM, Embedding, Distillation, Calibration, Shadow)..." />
       </div>

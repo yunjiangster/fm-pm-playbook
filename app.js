@@ -969,6 +969,30 @@ function renderJargonCards(filter = "") {
 }
 
 function initTranslatorTab() {
+  const narrations = {
+    all: "<strong>💡 The Big Idea in 1 Sentence:</strong> We borrow shopper behavior <em>only during training</em> to teach the catalog encoder which items belong together, then throw the behavior tower away — so at serving time, any brand-new SKU gets a behavior-smart 3-part ID using <strong>only</strong> its title and image!",
+    "1": "<strong>1️⃣ Stage 1 — Offline Alignment (Training Only):</strong> Two towers run side-by-side offline. The frozen Behavior Teacher already knows shoppers buy Tortilla Chips with Salsa. A 'magnetic pull' loss bends the Content Encoder so its catalog-only map puts Chips and Salsa next to each other. Once training finishes, we delete the Behavior Teacher!",
+    "2": "<strong>2️⃣ Stage 2 — 3-Part Postal Code (RQ-VAE):</strong> Now we feed ONLY the trained Content Encoder's output into a 3-level postal code generator: Broad Aisle (14) → Occasion Cluster (88) → Specific Niche (07). Zero live clicks or engagement metrics touch this step, so IDs stay rock-solid and never drift.",
+    "3": "<strong>3️⃣ Stage 3 — Day-0 Cold Start (Production):</strong> A brand-new SKU arrives with 0 clicks and 0 orders. It passes through the frozen Content Encoder + RQ-VAE in milliseconds and gets [14, 88, 07] instantly — automatically surfacing to Salsa shoppers on Day 0 with zero feedback-loop risk!"
+  };
+
+  const stepBar = document.getElementById("semid-step-bar");
+  if (stepBar) {
+    stepBar.querySelectorAll(".arch-step-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const stage = btn.dataset.stage;
+        stepBar.querySelectorAll(".arch-step-btn").forEach(b => b.classList.toggle("active", b === btn));
+        ["1", "2", "3"].forEach(s => {
+          const g = document.getElementById(`svg-stage-${s}`);
+          if (g) g.classList.toggle("dimmed", stage !== "all" && stage !== s);
+        });
+        const box = document.getElementById("semid-narration");
+        if (box) box.innerHTML = narrations[stage] || narrations.all;
+        awardXP("explore_semid_arch", 30, "Mastered Aligned Semantic ID Architecture");
+      });
+    });
+  }
+
   const search = document.getElementById("jargon-search");
   if (search) {
     search.addEventListener("input", e => {
