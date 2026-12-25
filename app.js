@@ -1336,10 +1336,11 @@ function initGlossaryHover() {
     .sort((a, b) => b.length - a.length)
     .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const termRegex = new RegExp(`\\b(${escaped.join("|")})\\b`, "gi");
+  const testRegex = new RegExp(`\\b(${escaped.join("|")})\\b`, "i");
 
   const SKIP_TAGS = new Set([
     "SCRIPT", "STYLE", "INPUT", "TEXTAREA", "SELECT", "OPTION",
-    "BUTTON", "CODE", "PRE", "SVG", "H1", "AUDIO", "CANVAS"
+    "BUTTON", "CODE", "PRE", "SVG", "AUDIO", "CANVAS"
   ]);
 
   // Create single shared floating popover
@@ -1387,7 +1388,7 @@ function initGlossaryHover() {
         if (!p || SKIP_TAGS.has(p.tagName) || p.closest(".gloss-term, .gloss-popover, svg, button")) {
           return NodeFilter.FILTER_REJECT;
         }
-        return termRegex.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        return testRegex.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
       }
     });
 
