@@ -1257,7 +1257,7 @@ table.data-table tr:hover td {
 /* Toast Notification */
 .toast {
   position: fixed;
-  bottom: 24px;
+  bottom: 86px;
   right: 24px;
   background: var(--navy);
   color: #ffffff;
@@ -1271,6 +1271,263 @@ table.data-table tr:hover td {
   opacity: 0;
   transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 1000;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Floating One-Tap Voice Feedback Widget
+   ========================================================================== */
+.vf-fab {
+  position: fixed;
+  bottom: 22px;
+  right: 24px;
+  z-index: 1050;
+  background: linear-gradient(135deg, var(--spark-blue) 0%, #004f9a 100%);
+  color: #ffffff;
+  border: 2px solid var(--spark-yellow);
+  border-radius: 999px;
+  padding: 12px 18px;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 10px 26px rgba(0, 79, 154, 0.38);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vf-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(0, 79, 154, 0.48);
+}
+
+.vf-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 30, 66, 0.48);
+  backdrop-filter: blur(4px);
+  z-index: 1100;
+  display: none;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 20px;
+}
+
+.vf-backdrop.open {
+  display: flex;
+}
+
+.vf-modal {
+  width: 100%;
+  max-width: 430px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-top: 4px solid var(--spark-blue);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-lg);
+  animation: fadeSlideUp 0.22s ease;
+}
+
+.vf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.vf-close {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.vf-mic-btn {
+  width: 100%;
+  padding: 15px 18px;
+  border-radius: 14px;
+  border: 2px solid var(--spark-blue);
+  background: var(--spark-blue-soft);
+  color: var(--spark-blue);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.2s ease;
+  margin-bottom: 12px;
+}
+
+.vf-mic-btn.recording {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #ffffff;
+  animation: vfPulse 1.3s infinite;
+}
+
+@keyframes vfPulse {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+  70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.vf-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.vf-chip {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.vf-chip.active {
+  background: var(--spark-yellow);
+  border-color: var(--spark-yellow);
+  color: var(--navy);
+}
+
+.vf-textarea {
+  width: 100%;
+  min-height: 86px;
+  resize: vertical;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.vf-lang-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.vf-lang-toggle {
+  display: inline-flex;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vf-lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vf-lang-btn.active {
+  background: var(--spark-blue);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Wikipedia-Style Instant Hover Definitions
+   ========================================================================== */
+.gloss-term {
+  border-bottom: 1.5px dotted var(--spark-blue);
+  cursor: help;
+  border-radius: 3px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.gloss-term:hover,
+.gloss-term:focus {
+  background: var(--spark-yellow-soft);
+  color: var(--navy);
+  outline: none;
+}
+
+[data-theme="dark"] .gloss-term:hover,
+[data-theme="dark"] .gloss-term:focus {
+  background: rgba(255, 194, 32, 0.25);
+  color: #ffffff;
+}
+
+.gloss-popover {
+  position: fixed;
+  z-index: 2000;
+  width: 310px;
+  max-width: calc(100vw - 24px);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--spark-blue);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+.gloss-popover.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.gloss-pop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.gloss-pop-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--spark-blue);
+}
+
+.gloss-pop-cat {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--spark-blue-soft);
+  color: var(--spark-blue);
 }
 
 .toast.show {

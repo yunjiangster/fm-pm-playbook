@@ -2,6 +2,72 @@
    Foundation Model Principal PM Playbook — Content & Scenario Data
    ========================================================================== */
 
+const GLOSSARY_TERMS = [
+  // PM & Scheduling
+  { term: "Gantt", cat: "PM Craft", def: "A horizontal bar chart showing project tasks over time, including start dates, durations, and which tasks depend on others." },
+  { term: "Critical Path", cat: "PM Craft", def: "The longest chain of dependent tasks in a project. If anything on the Critical Path slips by 1 week, the entire launch date slips by 1 week." },
+  { term: "Dual-Track Roadmapping", cat: "PM Craft", def: "Running two tracks in parallel: a long-term R&D track (building the big AI model) and a fast-win track (shipping small revenue improvements every 6 weeks)." },
+  { term: "Stage-Gate", cat: "PM Craft", def: "An objective Go/No-Go checkpoint between project phases where leadership verifies proof before unlocking the next chunk of budget or traffic." },
+  { term: "Brooks's Law", cat: "PM Craft", def: "The classic software rule: 'Adding manpower to a late project makes it later' — because onboarding and extra meetings slow everyone down." },
+  { term: "LOE", cat: "PM Craft", def: "Level of Effort — the total amount of work (usually measured in Engineer-Months) needed to complete a project, separate from calendar time." },
+  { term: "P50", cat: "PM Craft", def: "50th-percentile estimate — the 'coin-flip' expected finish date where you have a 50% chance of finishing on time." },
+  { term: "P90", cat: "PM Craft", def: "90th-percentile estimate — a safer, buffered date (usually +30% longer than P50) that Principal PMs commit to executives." },
+  { term: "OKR", cat: "PM Craft", def: "Objectives and Key Results — the quarterly goal-setting framework teams are graded on." },
+  { term: "QBR", cat: "PM Craft", def: "Quarterly Business Review — the executive meeting where teams present progress, business impact, and asks to VPs/SVPs." },
+  { term: "RAG", cat: "PM Craft", def: "Red / Amber / Green — a traffic-light status format used in executive updates to flag whether a project is on track (Green), at risk (Amber), or blocked (Red)." },
+  { term: "Pre-Mortem", cat: "PM Craft", def: "A planning exercise done BEFORE launch where the team imagines the project failed and works backward to prevent every likely cause." },
+  { term: "Lighthouse", cat: "PM Craft", def: "The first eager partner team you co-build with to prove a big win, creating organic excitement so other teams want to adopt your platform." },
+  { term: "Holiday Code Freeze", cat: "Retail Ops", def: "The blackout window (typically Oct 15 – Nov 30 at major retailers) when risky software launches are paused to protect Black Friday & Cyber Monday uptime." },
+  { term: "Time to First Dollar", cat: "PM Craft", def: "How quickly a project generates its first real measurable revenue — critical for keeping executive support during multi-quarter AI builds." },
+
+  // Business & Finance
+  { term: "GMV", cat: "Business", def: "Gross Merchandise Value — total dollar value of all goods sold on the site (before subtracting product cost or shipping)." },
+  { term: "Contribution Margin", cat: "Finance", def: "The actual profit left from a sale after subtracting variable costs (like cost of goods, shipping, and GPU serving costs)." },
+  { term: "ROAS", cat: "Ads Business", def: "Return on Ad Spend — how many dollars in sales an advertiser earns for every $1 they spend on Walmart Connect ads." },
+  { term: "RPM", cat: "Ads Business", def: "Revenue Per Mille (1,000 views) — how much ad revenue the platform earns per 1,000 page views or searches." },
+  { term: "CapEx", cat: "Finance", def: "Capital Expenditure — big upfront investments in long-term assets like buying GPU server clusters." },
+  { term: "OpEx", cat: "Finance", def: "Operating Expenditure — ongoing monthly running costs like cloud GPU rentals, electricity, and team salaries." },
+  { term: "COGS", cat: "Finance", def: "Cost of Goods Sold — direct costs required to deliver the service (for AI models, the GPU electricity & server bill to answer shopper requests)." },
+  { term: "P&L", cat: "Finance", def: "Profit and Loss statement — the financial scorecard a VP owns, showing revenue minus costs." },
+  { term: "LTV", cat: "Business", def: "Lifetime Value — the total profit a customer generates over months or years of repeat shopping, not just one click." },
+  { term: "Global Holdout", cat: "Experimentation", def: "A small slice of shoppers (e.g., 2%) kept on the old experience for months to measure true long-term profit and catch hidden side effects." },
+  { term: "Whole-Page Optimization", cat: "Strategy", def: "Choosing the best mix of organic items and sponsored ads on a single page together, balancing short-term ad profit against long-term shopper trust." },
+  { term: "Cannibalization", cat: "Business", def: "When a paid ad simply steals a sale that the shopper would have bought organically anyway — creating zero net new revenue." },
+  { term: "WMC", cat: "Retail Media", def: "Walmart Connect — Walmart's high-margin retail media & sponsored advertising business." },
+  { term: "SKU", cat: "Retail", def: "Stock Keeping Unit — a unique product ID (for example, 'Tide Pods 42-count' is a different SKU from 'Tide Pods 81-count')." },
+  { term: "OOS", cat: "Retail", def: "Out of Stock — when an item is unavailable at a shopper's local store or warehouse. Recommending OOS items hurts trust and conversion." },
+
+  // ML, Data & Infra
+  { term: "Foundation Model", cat: "AI / ML", def: "One large generalist AI brain trained across massive combined data (Search + RecSys + Store Receipts) that can power many different products." },
+  { term: "Transformer", cat: "AI / ML", def: "The modern AI neural-network design behind LLMs and Foundation Models that excels at spotting patterns across long sequences of shopper actions." },
+  { term: "Kafka", cat: "Data Infra", def: "A real-time digital conveyor belt that streams every shopper click, search, and add-to-cart to downstream systems within milliseconds." },
+  { term: "Flink", cat: "Data Infra", def: "A live stream processor that sits on top of Kafka and summarizes raw clicks on the fly (e.g., 'shopper viewed 4 running shoes in the last 3 minutes')." },
+  { term: "Spark", cat: "Data Infra", def: "An overnight batch data engine that crunches hundreds of millions of historical orders and store receipts to prepare AI training tables." },
+  { term: "Feature Store", cat: "ML Infra", def: "A shared ingredient pantry ensuring that offline model training and live production serving read the exact same shopper and item facts." },
+  { term: "Embeddings", cat: "AI / ML", def: "A compact list of numbers that places every shopper and item onto a 'vibe map' so similar tastes sit right next to each other." },
+  { term: "Vector Search", cat: "ML Infra", def: "A super-fast GPS lookup on the embedding map that finds the 200 most relevant products out of 100 million in milliseconds." },
+  { term: "ANN", cat: "ML Infra", def: "Approximate Nearest Neighbor — the speed trick behind Vector Search that finds 99%-accurate matches 1,000x faster than checking every item." },
+  { term: "Distillation", cat: "ML Infra", def: "Teaching a tiny, lightning-fast 'Student' model to copy the answers of a giant, slow 'Teacher' model so it can run cheaply in real time." },
+  { term: "Quantization", cat: "ML Infra", def: "Shrinking a model's internal numbers (e.g., to FP8 or INT8) to cut GPU memory and serving bills in half with minimal accuracy loss." },
+  { term: "P99", cat: "Reliability", def: "99th-percentile latency — the speed experienced by the slowest 1% of shoppers. Retail teams watch P99 because slow pages kill checkout conversion." },
+  { term: "QPS", cat: "Scale", def: "Queries Per Second — how many shopper requests per second a system must answer (major retailers hit 100,000+ QPS during peak)." },
+  { term: "GBDT", cat: "AI / ML", def: "Gradient Boosted Decision Trees (like XGBoost) — classic, super-fast tabular ranking models widely used in legacy Search and Ads." },
+  { term: "LoRA", cat: "AI / ML", def: "Low-Rank Adaptation — tiny, cheap 'specialist hats' attached to a shared Foundation Model so Search, RecSys, and Ads can customize it independently." },
+  { term: "Semantic ID", cat: "AI / ML", def: "A short 3-part 'postal code' (like [14, 88, 07]) representing a product's meaning and shopping occasion, instead of a meaningless random SKU number." },
+  { term: "RQ-VAE", cat: "AI / ML", def: "Residual Quantized Variational Autoencoder — the neural-network postal-code maker that turns an item's embedding into a 3-part Semantic ID." },
+  { term: "Calibration", cat: "Ads ML", def: "Ensuring predicted click probabilities match reality (if the model says 20% chance of a click, 20 out of 100 shoppers actually click). Vital for ad auctions." },
+  { term: "pCTR", cat: "Ads ML", def: "Predicted Click-Through Rate — the model's estimate of how likely a shopper is to click an ad, directly used to price ad auctions." },
+  { term: "ECE", cat: "Ads ML", def: "Expected Calibration Error — the report card measuring how far off a model's predicted click percentages are from reality (lower is better; Ads wants <0.3%)." },
+  { term: "NDCG", cat: "Search ML", def: "Normalized Discounted Cumulative Gain — a ranking report card that rewards putting the best, most relevant items at the very top of Search results." },
+  { term: "AUC", cat: "AI / ML", def: "Area Under the Curve — an offline accuracy score (0.5 = random guessing, 1.0 = perfect) measuring how well a model separates clicks from non-clicks." },
+  { term: "Shadow Serving", cat: "Launch Safety", def: "A silent dress rehearsal: running the new AI model backstage on live traffic without showing results to shoppers yet, to test speed and stability." },
+  { term: "Canary", cat: "Launch Safety", def: "Releasing a new model to a tiny slice of live traffic (like 1%) first to catch bugs before rolling out widely." },
+  { term: "Cold-Start", cat: "RecSys", def: "The challenge of recommending brand-new products (or new shoppers) that have zero past clicks or purchase history yet." },
+  { term: "SLA", cat: "Platform", def: "Service Level Agreement — a formal reliability promise (e.g., '99.95% uptime and <40ms speed') between a platform team and its internal customers." },
+  { term: "SDK", cat: "Platform", def: "Software Development Kit — a ready-made toolkit that lets partner engineering teams plug into your platform in days instead of months." },
+  { term: "SRE", cat: "Engineering", def: "Site Reliability Engineering — the engineers responsible for keeping the site fast, up 24/7, and surviving Black Friday traffic spikes." }
+];
+
 const DECISION_ROADMAP = [
   {
     id: "phase-0",

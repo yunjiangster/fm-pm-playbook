@@ -1098,6 +1098,371 @@ function initInterviewTab() {
 }
 
 /* ==========================================================================
+   Floating One-Tap Voice Feedback Widget (Oracle OCI Backend)
+   ========================================================================== */
+const FEEDBACK_ENDPOINT = "https://cancer-use-canyon-stayed.trycloudflare.com/api/feedback";
+
+function initVoiceFeedback() {
+  const openBtn = document.getElementById("vf-open-btn");
+  const backdrop = document.getElementById("vf-backdrop");
+  const closeBtn = document.getElementById("vf-close-btn");
+  const micBtn = document.getElementById("vf-mic-btn");
+  const textEl = document.getElementById("vf-text");
+  const sendBtn = document.getElementById("vf-send-btn");
+  const statusEl = document.getElementById("vf-status");
+  const contextEl = document.getElementById("vf-context-label");
+  const previewEl = document.getElementById("vf-audio-preview");
+  if (!openBtn || !backdrop) return;
+
+  let selectedTag = "Simplify This";
+  let speechLang = "en-US";
+  let isRecording = false;
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let recordedBlob = null;
+  let recordedMime = "audio/webm";
+  let recognition = null;
+  let recStartMs = 0;
+  let recTimer = null;
+  let baseTextBeforeRec = "";
+
+  function getActiveTabLabel() {
+    const activeBtn = document.querySelector(".tab-btn.active");
+    return activeBtn ? activeBtn.textContent.trim().replace(/\s+/g, " ") : state.activeTab;
+  }
+
+  function openModal() {
+    contextEl.textContent = `About: ${getActiveTabLabel()}`;
+    backdrop.classList.add("open");
+    backdrop.setAttribute("aria-hidden", "false");
+  }
+
+  function closeModal() {
+    if (isRecording) stopRecording();
+    backdrop.classList.remove("open");
+    backdrop.setAttribute("aria-hidden", "true");
+  }
+
+  openBtn.addEventListener("click", openModal);
+  closeBtn.addEventListener("click", closeModal);
+  backdrop.addEventListener("click", e => {
+    if (e.target === backdrop) closeModal();
+  });
+
+  // Tag chips
+  document.querySelectorAll(".vf-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll(".vf-chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      selectedTag = chip.dataset.tag;
+    });
+  });
+
+  // Language toggle
+  document.querySelectorAll(".vf-lang-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".vf-lang-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      speechLang = btn.dataset.lang;
+    });
+  });
+
+  function stopRecording() {
+    isRecording = false;
+    clearInterval(recTimer);
+    micBtn.classList.remove("recording");
+    micBtn.innerHTML = "<span>🎙️ Tap to Speak Again</span>";
+    if (recognition) {
+      try { recognition.stop(); } catch {}
+      recognition = null;
+    }
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      try { mediaRecorder.stop(); } catch {}
+    }
+    statusEl.textContent = "Recording captured — ready to send!";
+  }
+
+  async function startRecording() {
+    recordedBlob = null;
+    audioChunks = [];
+    previewEl.style.display = "none";
+    previewEl.innerHTML = "";
+    baseTextBeforeRec = textEl.value.trim();
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const preferredTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+      const mimeType = preferredTypes.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+      recordedMime = mimeType || "audio/webm";
+      mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+      mediaRecorder.ondataavailable = ev => {
+        if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+      };
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        if (audioChunks.length > 0) {
+          recordedBlob = new Blob(audioChunks, { type: recordedMime });
+          const url = URL.createObjectURL(recordedBlob);
+          previewEl.innerHTML = `<audio controls src="${url}" style="width:100%; height:36px;"></audio>`;
+          previewEl.style.display = "block";
+        }
+      };
+      mediaRecorder.start();
+    } catch (err) {
+      statusEl.textContent = "Mic permission denied — you can still type below.";
+      return;
+    }
+
+    // Also run Web Speech API for live transcription when supported
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) {
+      try {
+        recognition = new SR();
+        recognition.lang = speechLang;
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.onresult = event => {
+          let finalStr = "";
+          let interimStr = "";
+          for (let i = 0; i < event.results.length; i++) {
+            const res = event.results[i];
+            if (res.isFinal) finalStr += res[0].transcript;
+            else interimStr += res[0].transcript;
+          }
+          const combined = [baseTextBeforeRec, (finalStr + interimStr).trim()].filter(Boolean).join(" ");
+          textEl.value = combined;
+        };
+        recognition.onerror = () => {};
+        recognition.start();
+      } catch {}
+    }
+
+    isRecording = true;
+    recStartMs = Date.now();
+    micBtn.classList.add("recording");
+    statusEl.textContent = "Listening... tap button again to stop.";
+    const updateTimer = () => {
+      const sec = Math.floor((Date.now() - recStartMs) / 1000);
+      const m = Math.floor(sec / 60);
+      const s = String(sec % 60).padStart(2, "0");
+      micBtn.innerHTML = `<span>⏹️ Stop Recording (${m}:${s})</span>`;
+    };
+    updateTimer();
+    recTimer = setInterval(updateTimer, 500);
+  }
+
+  micBtn.addEventListener("click", () => {
+    if (isRecording) stopRecording();
+    else startRecording();
+  });
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  sendBtn.addEventListener("click", async () => {
+    if (isRecording) {
+      stopRecording();
+      await new Promise(r => setTimeout(r, 350));
+    }
+
+    const transcript = textEl.value.trim();
+    if (!transcript && !recordedBlob) {
+      statusEl.textContent = "Please speak or type a quick note first.";
+      return;
+    }
+
+    sendBtn.disabled = true;
+    statusEl.textContent = "Sending...";
+
+    try {
+      let audio_b64 = "";
+      if (recordedBlob) {
+        audio_b64 = await blobToBase64(recordedBlob);
+      }
+      const duration_sec = recStartMs ? Math.max(1, Math.round((Date.now() - recStartMs) / 1000)) : null;
+
+      const resp = await fetch(FEEDBACK_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          transcript,
+          audio_b64,
+          audio_mime: recordedMime,
+          tab: getActiveTabLabel(),
+          tag: selectedTag,
+          duration_sec
+        })
+      });
+
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+      textEl.value = "";
+      recordedBlob = null;
+      previewEl.style.display = "none";
+      previewEl.innerHTML = "";
+      statusEl.textContent = "✅ Sent! Thank you.";
+      awardXP("sent_voice_feedback", 25, "Submitted Voice Feedback");
+      setTimeout(() => {
+        statusEl.textContent = "Ready";
+        closeModal();
+      }, 1100);
+    } catch (err) {
+      statusEl.textContent = "⚠️ Could not reach server — please try again.";
+    } finally {
+      sendBtn.disabled = false;
+    }
+  });
+}
+
+/* ==========================================================================
+   Wikipedia-Style Instant Hover Definitions
+   ========================================================================== */
+function initGlossaryHover() {
+  if (typeof GLOSSARY_TERMS === "undefined" || !GLOSSARY_TERMS.length) return;
+
+  const lookup = new Map();
+  GLOSSARY_TERMS.forEach(item => lookup.set(item.term.toLowerCase(), item));
+
+  // Longest terms first so multi-word phrases match before single words
+  const escaped = GLOSSARY_TERMS
+    .map(i => i.term)
+    .sort((a, b) => b.length - a.length)
+    .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const termRegex = new RegExp(`\\b(${escaped.join("|")})\\b`, "gi");
+
+  const SKIP_TAGS = new Set([
+    "SCRIPT", "STYLE", "INPUT", "TEXTAREA", "SELECT", "OPTION",
+    "BUTTON", "CODE", "PRE", "SVG", "H1", "AUDIO", "CANVAS"
+  ]);
+
+  // Create single shared floating popover
+  const pop = document.createElement("div");
+  pop.className = "gloss-popover";
+  pop.setAttribute("role", "tooltip");
+  document.body.appendChild(pop);
+
+  function showPopover(target) {
+    const item = lookup.get((target.dataset.term || "").toLowerCase());
+    if (!item) return;
+    pop.innerHTML = `
+      <div class="gloss-pop-head">
+        <span class="gloss-pop-title">${item.term}</span>
+        <span class="gloss-pop-cat">${item.cat}</span>
+      </div>
+      <div>${item.def}</div>
+    `;
+    pop.classList.add("visible");
+
+    const rect = target.getBoundingClientRect();
+    const popW = pop.offsetWidth || 310;
+    const popH = pop.offsetHeight || 90;
+
+    let left = rect.left + rect.width / 2 - popW / 2;
+    left = Math.max(12, Math.min(window.innerWidth - popW - 12, left));
+
+    let top = rect.top - popH - 10;
+    if (top < 12) {
+      top = rect.bottom + 10;
+    }
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+  }
+
+  function hidePopover() {
+    pop.classList.remove("visible");
+  }
+
+  function annotateNode(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const p = node.parentElement;
+        if (!p || SKIP_TAGS.has(p.tagName) || p.closest(".gloss-term, .gloss-popover, svg, button")) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return termRegex.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      termRegex.lastIndex = 0;
+      nodes.push(n);
+    }
+
+    nodes.forEach(textNode => {
+      const text = textNode.nodeValue;
+      termRegex.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let lastIdx = 0;
+      let match;
+      while ((match = termRegex.exec(text)) !== null) {
+        if (match.index > lastIdx) {
+          frag.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+        }
+        const span = document.createElement("span");
+        span.className = "gloss-term";
+        span.tabIndex = 0;
+        span.dataset.term = match[0].toLowerCase();
+        span.textContent = match[0];
+        frag.appendChild(span);
+        lastIdx = match.index + match[0].length;
+      }
+      if (lastIdx < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+      }
+      if (textNode.parentNode) {
+        textNode.parentNode.replaceChild(frag, textNode);
+      }
+    });
+  }
+
+  const mainEl = document.querySelector("main");
+  if (!mainEl) return;
+
+  annotateNode(mainEl);
+
+  // Re-annotate dynamically rendered cards/simulators safely
+  let mutTimer = null;
+  const observer = new MutationObserver(() => {
+    clearTimeout(mutTimer);
+    mutTimer = setTimeout(() => {
+      observer.disconnect();
+      annotateNode(mainEl);
+      observer.observe(mainEl, { childList: true, subtree: true });
+    }, 80);
+  });
+  observer.observe(mainEl, { childList: true, subtree: true });
+
+  // Delegated hover & keyboard focus events
+  document.addEventListener("mouseover", e => {
+    const t = e.target.closest && e.target.closest(".gloss-term");
+    if (t) showPopover(t);
+  });
+  document.addEventListener("mouseout", e => {
+    const t = e.target.closest && e.target.closest(".gloss-term");
+    if (t) hidePopover();
+  });
+  document.addEventListener("focusin", e => {
+    const t = e.target.closest && e.target.closest(".gloss-term");
+    if (t) showPopover(t);
+  });
+  document.addEventListener("focusout", e => {
+    const t = e.target.closest && e.target.closest(".gloss-term");
+    if (t) hidePopover();
+  });
+  window.addEventListener("scroll", hidePopover, { passive: true });
+}
+
+/* ==========================================================================
    Bootstrap
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
@@ -1113,5 +1478,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initTranslatorTab();
   initInterviewTab();
   initTabs();
+  initVoiceFeedback();
+  initGlossaryHover();
   updateHUD();
 });
