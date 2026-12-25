@@ -6,17 +6,17 @@ const STAGE_GATES = [
   {
     num: "GATE 0 · M1",
     title: "Data & Eval Contract",
-    desc: "Unified event schema signed off; counterfactual offline eval harness live; GPU quota locked."
+    desc: "Unified event schema signed off; offline replay test harness live; GPU quota locked."
   },
   {
     num: "GATE 1 · M3",
-    title: "Scaling Law Pilot",
-    desc: "10% data pilot proves log-linear loss drop + beats legacy embeddings on offline Recall/NDCG."
+    title: "Small-Scale Pilot",
+    desc: "10% data pilot proves accuracy scales cleanly and beats legacy models in offline tests."
   },
   {
     num: "GATE 2 · M5",
-    title: "Shadow Serving & P99",
-    desc: "Distilled student hits <40ms P99 in dark traffic; Ads shadow auction shows <0.3% ECE drift."
+    title: "Shadow Serving & Speed",
+    desc: "Fast 'student' model hits <40ms speed in dark traffic; Ads shadow auction shows stable pricing."
   },
   {
     num: "GATE 3 · M6",
@@ -38,15 +38,15 @@ const STAGE_GATES = [
 const ALIGNMENT_CONFLICTS = [
   {
     id: "ads-calibration",
-    title: "Shared Backbone Update Breaks Ads Auction Calibration",
+    title: "Shared Backbone Update Breaks Ads Auction Pricing",
     tags: "Ads (WMC) vs. Central FM Platform",
     severity: "Critical · Revenue Risk",
     cause:
-      "When the central FM team retrains the shared user/item trunk, output logit distributions shift slightly. Search and RecSys only care about rank order (NDCG), so they look great — but Sponsored Ads relies on exact calibrated probabilities (pCTR × Bid) to price second-price/VCG auctions. Even a +3% systematic over-prediction causes advertisers to overpay and triggers churn.",
+      "When the central team retrains the shared model, its confidence scores shift slightly. Search and RecSys only care about which item is #1 vs #2, so they look great — but Sponsored Ads uses the exact predicted click probability to price ad auctions. Even a small +3% over-estimate causes advertisers to overpay and pull budgets.",
     impact:
       "Potential $10M–$30M quarterly advertiser budget pullback, ROAS drops, and immediate VP of Walmart Connect escalation.",
     resolution:
-      "Enforce the 'Shared Trunk, Sovereign Heads' contract: (1) Freeze shared backbone versions on a predictable quarterly cadence; (2) Require every domain to maintain an isolated post-hoc calibration layer (isotonic regression / Platt scaling) retrained on fresh domain logs; (3) Gate every FM release on an automated Shadow Auction Replay verifying Expected Calibration Error (ECE) < 0.3%."
+      "Enforce the 'Shared Trunk, Sovereign Heads' contract: (1) Freeze shared backbone versions on a predictable quarterly cadence; (2) Give Ads its own isolated 'price-check' calibration layer retrained on fresh Ads logs; (3) Block any release unless an automated Shadow Auction Replay confirms ad pricing accuracy stayed within 0.3%."
   },
   {
     id: "search-exact-match",
@@ -525,6 +525,162 @@ const PANEL_QUESTIONS = [
   }
 ];
 
+const PROGRAM_DIRECTORY = [
+  {
+    item: "GPU Cluster Quota & Compute Budget",
+    primary: "ML Infrastructure Director & Cloud FinOps Lead",
+    secondary: "VP Finance / CapEx Committee",
+    when: "Month 0 (1–2 quarters BEFORE kickoff)",
+    ask: "Reserved GPU training capacity + monthly burn forecast so training doesn't stall in a queue."
+  },
+  {
+    item: "Real-Time Click & Cart Streams (Kafka / Flink)",
+    primary: "Real-Time Data Platform Team (Staff Data Engineer)",
+    secondary: "App/Web Telemetry Instrumentation Team",
+    when: "Month 1 (Gate 0)",
+    ask: "Clean, low-latency event streams (clicks, searches, add-to-carts) with consistent User/Session IDs."
+  },
+  {
+    item: "Historical Data & Store Receipt Stitching (Spark / Lakehouse)",
+    primary: "Enterprise Data Engineering & Omnichannel Identity Team",
+    secondary: "Store POS Data Owners",
+    when: "Month 1 (Gate 0)",
+    ask: "Unified 12-month training table joining Search, RecSys, Ads, and Store Receipts safely."
+  },
+  {
+    item: "Model Architecture & Pre-Training Runs",
+    primary: "Central Applied Science Lead / Distinguished Scientist",
+    secondary: "Research Engineering Pod",
+    when: "Month 1–5 (Track A)",
+    ask: "10% pilot proof (Gate 1), scaling roadmap, and frozen embedding exports for Track-B quick wins."
+  },
+  {
+    item: "Making the Model Fast & Cheap (<40ms Serving / Distillation)",
+    primary: "ML Serving & Inference Platform Team (Staff MLE / SRE)",
+    secondary: "Search & RecSys Production SREs",
+    when: "Month 3–6 (Gate 2)",
+    ask: "Distilled fast 'student' model, caching plan, and cost-per-million-requests forecast."
+  },
+  {
+    item: "Search Integration & Exact-Match Guardrails",
+    primary: "Search Ranking PM & Search Engineering Manager",
+    secondary: "VP of Search",
+    when: "Month 2 (co-design) → Month 6 (ramp)",
+    ask: "Query routing rules (protect exact brand/SKU searches) and shared OKR on long-tail conversion."
+  },
+  {
+    item: "RecSys Integration (Grocery vs. General Merchandise)",
+    primary: "Personalization / Homepage PM & RecSys Science Lead",
+    secondary: "Merchandising & Private Brands Lead",
+    when: "Month 2 (lighthouse partner) → Month 5 (ramp)",
+    ask: "Lighthouse pilot surface (e.g., Cold-Start or Homepage) and basket-diversity guardrails."
+  },
+  {
+    item: "Sponsored Ads Auction Calibration & Privacy Walls",
+    primary: "Walmart Connect (Ads) PM, Ads Science Lead & Privacy Legal",
+    secondary: "VP of Walmart Connect",
+    when: "Month 1 (Legal Gate 0) → Month 7 (Ads ramp)",
+    ask: "Data-exclusion rules (no Pharmacy/PII), isolated Ads calibration head, and Shadow Auction sign-off."
+  },
+  {
+    item: "A/B Testing, Traffic Allocation & Global Holdout",
+    primary: "Experimentation Platform PM & Analytics / Data Science Lead",
+    secondary: "Finance Analytics (for audited ROI)",
+    when: "Month 2 (design) → Month 6–9 (ramps)",
+    ask: "1% → 10% → 100% ramp slots, metric guardrail dashboard, and 2% Global Long-Term Holdout."
+  },
+  {
+    item: "Holiday Code Freeze Exceptions & Rollback Readiness",
+    primary: "Release Management / Site Reliability (SRE) Director",
+    secondary: "SVP of E-Commerce Engineering",
+    when: "Month 6 (90 days before Oct 15 Freeze)",
+    ask: "Hard cutover deadline, automated 1-click rollback test, and pre-approved Q4 fallback plan."
+  }
+];
+
+const JARGON_CARDS = [
+  {
+    term: "Apache Kafka",
+    tag: "Real-Time Data Pipe",
+    analogy: "🏪 The Store Conveyor Belt (or Live Kitchen Order Ticket Rail): Every time a shopper searches, clicks, or adds milk to their cart, Kafka instantly puts that event onto a giant, ultra-reliable conveyor belt so downstream systems can react within milliseconds.",
+    whyPmCares: "If Kafka topics have messy schemas or missing IDs, your 'real-time' recommendations won't know what a shopper clicked 10 seconds ago — adding 4–6 weeks of Data Eng cleanup.",
+    whoToCall: "Real-Time Data Platform Team (Staff Data Engineer)",
+    ask: "\"Are Search clicks, RecSys add-to-carts, and Ads impressions already flowing into unified Kafka topics with the same shopper ID, or do we need to budget 4 weeks for schema alignment?\""
+  },
+  {
+    term: "Apache Flink",
+    tag: "Live Stream Processor",
+    analogy: "🔪 The Live Kitchen Prep Station sitting right next to the Kafka conveyor belt: Raw clicks are noisy. Flink watches the Kafka belt in real time and instantly chops/summarizes them — e.g., 'this shopper viewed 4 running shoes in the last 3 minutes' — and hands that fresh summary to the ranking model.",
+    whyPmCares: "Flink jobs are what make Search and RecSys feel magically 'in-the-moment' during a shopping session. They also require SRE on-call support so they don't fall behind during Black Friday spikes.",
+    whoToCall: "Streaming / Data Platform Engineering & Feature Platform Team",
+    ask: "\"Which session signals genuinely need real-time Flink processing (higher infra cost), versus signals we can compute overnight in batch?\""
+  },
+  {
+    term: "Apache Spark (Batch Processing)",
+    tag: "Overnight Heavy Lifter",
+    analogy: "🚚 The Overnight Warehouse Restock Crew: While Kafka + Flink handle live seconds-old clicks, Spark runs overnight to crunch 100 million historical orders, store receipts, and catalog updates to prepare huge training datasets.",
+    whyPmCares: "Batch jobs are way cheaper and simpler than real-time Flink jobs. Smart PMs push everything that doesn't change minute-to-minute (like 90-day purchase history) into Spark batch to cut LOE and cost.",
+    whoToCall: "Enterprise Data Engineering / Lakehouse Team",
+    ask: "\"Can we ship Phase 1 using overnight Spark batch features to hit Month 4 revenue, and add real-time Flink features in Phase 2?\""
+  },
+  {
+    term: "Foundation Model / Transformer / LLM",
+    tag: "Core AI Brain",
+    analogy: "🧠 A Super-Experienced Retail General Manager vs. 20 Siloed Clerks: Historically, Search, RecSys, and Ads each had their own narrow model that never talked to each other. A Foundation Model is one generalist brain that studies ALL shopping behavior together (searches + clicks + store receipts) so it spots patterns across the entire business.",
+    whyPmCares: "You don't need to know the matrix math inside it! Your job is deciding what data feeds it, how to ship interim value while it trains, and how Search/RecSys/Ads customize it without stepping on each other.",
+    whoToCall: "Central Applied Science Lead / Distinguished Scientist",
+    ask: "\"What specific cross-domain signal (like Store Receipts helping Online Search) makes this Foundation Model beat our current specialized models?\""
+  },
+  {
+    term: "Feature Store",
+    tag: "Shared Ingredient Pantry",
+    analogy: "🥫 The Standardized Kitchen Pantry: Ensures that the exact same shopper/item facts ('average basket size', 'item in stock') used when training the model offline are served identically when the shopper opens the app live.",
+    whyPmCares: "Without a Feature Store, you get 'training-serving skew' — the model looks amazing in offline tests and mysteriously flops in live A/B tests.",
+    whoToCall: "ML Platform / Feature Store Team",
+    ask: "\"Are all our new FM features registered in the shared Feature Store so offline training and online serving see the exact same values?\""
+  },
+  {
+    term: "Embeddings & Vector Search (ANN)",
+    tag: "Vibe-Based Store Map",
+    analogy: "🗺️ Organizing a Store by 'Vibe' Instead of Alphabetical Order: An embedding turns every product and shopper into a location on a map where similar tastes sit right next to each other. Vector Search (ANN) is the fast GPS that grabs the 200 closest matching items out of 100 million in milliseconds.",
+    whyPmCares: "Shipping 'frozen embeddings' into existing legacy rankers is the #1 fastest Horizon-1 quick win (4–8 weeks, tiny infra risk) while your big online model is still being built.",
+    whoToCall: "Search Retrieval Team & Applied Science",
+    ask: "\"Can we export pre-computed embeddings from Month 3's pilot right into our existing Search and RecSys rankers for an early revenue win?\""
+  },
+  {
+    term: "Distillation & Quantization",
+    tag: "Speed & Cost Shrink-Ray",
+    analogy: "👨‍🍳 Master Chef → Fast Line Cook: A giant Foundation Model ('Teacher') is brilliant but way too slow and expensive to run on 100,000 shoppers per second. Distillation trains a tiny, lightning-fast 'Student' model to mimic the Master Chef's answers in <40ms at 1/10th the GPU cost.",
+    whyPmCares: "This is the make-or-break step for CFO ROI and P99 latency. Always budget 6–8 weeks of ML Infra LOE for distillation — never assume the research model can go straight to production!",
+    whoToCall: "ML Serving / Inference Optimization Team",
+    ask: "\"How much accuracy do we retain after distilling to our <40ms latency target, and what does that drop our annual GPU serving bill to?\""
+  },
+  {
+    term: "Ads Calibration (pCTR / ECE)",
+    tag: "Honest Weather Forecast",
+    analogy: "🌦️ The Honest Weather Forecaster: If a model predicts a 20% chance a shopper clicks an ad, out of 100 impressions it must actually get ~20 clicks. Search only cares which item is #1 vs #2; Ads uses the exact percentage to charge advertisers money.",
+    whyPmCares: "If a shared FM update shifts click predictions by even 3–5%, advertisers overpay, ROAS drops, and Walmart Connect loses millions. Always keep Ads calibration isolated!",
+    whoToCall: "Walmart Connect (Ads) Science Lead & Auction Team",
+    ask: "\"Do we have an automated Shadow Auction check that blocks any FM update if Ads calibration drifts more than 0.3%?\""
+  },
+  {
+    term: "Shadow Serving, Canary & Global Holdout",
+    tag: "Safety & Proof Nets",
+    analogy: "🎭 Dress Rehearsal → Soft Opening → Control Group: Shadow Serving runs the new model backstage on live traffic without shoppers seeing it (checks speed/crashes). Canary shows it to 1% of shoppers. Global Holdout keeps 2% of shoppers on the old experience for months to prove real long-term profit.",
+    whyPmCares: "This is how you prevent Black Friday outages and prove audited contribution margin to the CFO.",
+    whoToCall: "Experimentation Platform Team & Production SRE",
+    ask: "\"Have we reserved our 1% → 10% ramp calendar slots and aligned Finance on the 2% Global Holdout methodology?\""
+  },
+  {
+    term: "LoRA / Adapters ('Sovereign Heads')",
+    tag: "Clip-On Specialist Hats",
+    analogy: "🎩 One Core Brain, Three Specialist Hats: Instead of maintaining three giant, expensive models for Search, RecSys, and Ads, you keep one shared core brain and attach tiny, fast 'specialist hats' (adapters) for each domain.",
+    whyPmCares: "Solves the #1 organizational politics problem: Search, RecSys, and Ads each keep autonomy over their own KPIs and release cadence while sharing the cross-domain intelligence.",
+    whoToCall: "Central FM Platform Lead + Domain Engineering Managers",
+    ask: "\"Can Search and Ads retrain their own lightweight adapter heads independently without waiting for a full quarterly backbone retrain?\""
+  }
+];
+
 const TALKING_POINTS = {
   scheduling: {
     title: "Principal PM Interview Talking Points — Scheduling & Roadmapping",
@@ -594,6 +750,16 @@ const TALKING_POINTS = {
       "Treat internal Search, RecSys, and Ads teams as **platform customers**: measure Platform Adoption Time (days to shadow test) and Developer NPS.",
       "Win with a **Lighthouse Team** first (e.g., Cold-Start RecSys or Long-Tail Search) to create organic internal pull rather than top-down mandates.",
       "Publish clear **Model Versioning & 90-Day Deprecation SLAs** so downstream teams trust your platform as production infrastructure."
+    ]
+  },
+  translator: {
+    title: "Principal PM Interview Talking Points — Leading Technical Teams Without Being a PhD",
+    weak: "\"I'll defer all Kafka, Flink, and model architecture decisions completely to engineering and just track their launch date.\"",
+    strong: "\"My job isn't to write Flink jobs or derive transformer math — it's to ask the business-critical trade-off questions: Do we truly need real-time Flink in Phase 1 or will overnight Spark batch unlock 80% of the value 2 months faster? Does distillation keep GPU serving COGS under 20% of incremental margin?\"",
+    bullets: [
+      "Using **crisp business analogies** in cross-functional meetings aligns Merchandising, Finance, Legal, and Science faster than any slide full of equations.",
+      "Always map every technical component (**Kafka, Flink, Feature Store, Distillation**) directly to **Schedule Risk, Serving Cost, and Team Ownership**.",
+      "Never bluff on deep math — ask sharp, structured questions ('What happens to P99 latency and Ads calibration if we ship this?') and engineers will deeply respect your leadership."
     ]
   },
   interview: {

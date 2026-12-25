@@ -244,9 +244,8 @@ body {
   margin: 0 auto;
   padding: 8px 16px;
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: thin;
 }
 
 .tab-btn {
@@ -254,10 +253,10 @@ body {
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-sans);
-  font-size: 0.79rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  padding: 8px 10px;
-  border-radius: 10px;
+  padding: 7px 10px;
+  border-radius: 9px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -1216,7 +1215,68 @@ table.data-table tr:hover td {
   .stage-gates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* Tech Translator Cards (Tab 9) */
+.jargon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.jargon-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--spark-blue);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.jargon-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.jargon-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.jargon-name {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.jargon-analogy {
+  background: var(--spark-yellow-soft);
+  border-left: 3px solid var(--spark-yellow);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+}
+
+.jargon-meta-row {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.jargon-ask {
+  background: var(--mint-soft);
+  border-left: 3px solid var(--mint);
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-size: 0.85rem;
+  margin-top: auto;
+}
+
 @media (max-width: 720px) {
+  .jargon-grid { grid-template-columns: 1fr; }
   .tab-hero { flex-direction: column; }
   .grid-2, .grid-3, .grid-4, .stakeholder-grid, .contrast-grid { grid-template-columns: 1fr; }
   .stage-gates { grid-template-columns: repeat(2, minmax(0, 1fr)); }

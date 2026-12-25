@@ -49,10 +49,11 @@
       <button class="tab-btn" data-tab="loe" role="tab"><span class="tab-num">2</span> LOE &amp; Team Sizing</button>
       <button class="tab-btn" data-tab="alignment" role="tab"><span class="tab-num">3</span> Search · RecSys · Ads</button>
       <button class="tab-btn" data-tab="roi" role="tab"><span class="tab-num">4</span> Metrics &amp; CFO ROI</button>
-      <button class="tab-btn" data-tab="stakeholders" role="tab"><span class="tab-num">5</span> Org Politics &amp; Comms</button>
+      <button class="tab-btn" data-tab="stakeholders" role="tab"><span class="tab-num">5</span> Who to Call &amp; Orgs</button>
       <button class="tab-btn" data-tab="crisis" role="tab"><span class="tab-num">6</span> Crisis Simulator</button>
       <button class="tab-btn" data-tab="platform" role="tab"><span class="tab-num">7</span> Platform &amp; Build/Buy</button>
-      <button class="tab-btn" data-tab="interview" role="tab"><span class="tab-num">8</span> Mock Interview</button>
+      <button class="tab-btn" data-tab="translator" role="tab"><span class="tab-num">8</span> Tech Translator</button>
+      <button class="tab-btn" data-tab="interview" role="tab"><span class="tab-num">9</span> Mock Interview</button>
     </div>
   </nav>
 
@@ -629,6 +630,30 @@
       <div class="card">
         <div class="card-header">
           <div>
+            <div class="card-title">📞 "Who Do I Call?" — Program Workstream &amp; Team Directory</div>
+            <div class="card-subtitle">Know the exact team, role, timing, and ask for every piece of a Foundation Model program. Filter by topic (e.g., Kafka, GPU, Ads, Freeze, Data).</div>
+          </div>
+        </div>
+        <input type="text" id="directory-search" class="search-input" placeholder="Search program item, tech, or team (e.g., Kafka, Flink, GPU, Ads, legal, latency, eval)..." />
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Program Item / Need</th>
+                <th>Primary Team &amp; Person to Call</th>
+                <th>Secondary / Escalation</th>
+                <th>When to Engage</th>
+                <th>Exact Ask / Deliverable</th>
+              </tr>
+            </thead>
+            <tbody id="directory-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
             <div class="card-title">🕵️ Stakeholder Objection Decoder</div>
             <div class="card-subtitle">Click any executive or partner persona to see their hidden anxieties, #1 objection, and the exact Principal PM pitch that wins them over.</div>
           </div>
@@ -879,12 +904,40 @@
     </section>
 
     <!-- ====================================================================
-         TAB 8: MOCK INTERVIEW & CHEAT SHEET
+         TAB 8: EXECUTIVE TECH TRANSLATOR (ZERO-MATH PLAIN ENGLISH)
+         ==================================================================== -->
+    <section id="tab-translator" class="tab-panel">
+      <div class="tab-hero">
+        <div>
+          <span class="hero-tag">💡 Module 8 · Zero-Math Tech Translator</span>
+          <h1>Executive Tech &amp; Jargon Translator (Plain English)</h1>
+          <p>
+            Engineers love dropping terms like <strong>Kafka</strong>, <strong>Flink</strong>, <strong>Transformers</strong>, <strong>Embeddings</strong>, and <strong>Calibration</strong> in meetings. You don't need equations to lead them — you need crisp mental models, business impact, who owns it, and the one killer PM question to ask.
+          </p>
+        </div>
+        <div class="hero-stat-pill">
+          <div class="stat-label">PM Superpower</div>
+          <div class="stat-value">Zero Math · 100% Intuition</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Translate every engineering buzzword into schedule, cost &amp; risk.</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:16px 20px;">
+        <input type="text" id="jargon-search" class="search-input" style="margin-bottom:0;" placeholder="Search any engineering term (e.g., Kafka, Flink, Spark, Transformer, LLM, Embedding, Distillation, Calibration, Shadow)..." />
+      </div>
+
+      <div class="jargon-grid" id="jargon-grid"></div>
+
+      <div id="drawer-translator"></div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 9: MOCK INTERVIEW & CHEAT SHEET
          ==================================================================== -->
     <section id="tab-interview" class="tab-panel">
       <div class="tab-hero">
         <div>
-          <span class="hero-tag">🎤 Module 8 · Interview Readiness</span>
+          <span class="hero-tag">🎤 Module 9 · Interview Readiness</span>
           <h1>Principal PM Mock Interview Arena &amp; Executive Cheat Sheet</h1>
           <p>
             Test your instincts with rapid-fire Principal PM interview drills, review the exact rubric interviewers use to distinguish <strong>Senior PM vs. Principal PM</strong>, and arm yourself with high-signal questions for the Walmart hiring panel.

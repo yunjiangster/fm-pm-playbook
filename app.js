@@ -130,6 +130,7 @@ const TAB_ORDER = [
   "stakeholders",
   "crisis",
   "platform",
+  "translator",
   "interview"
 ];
 
@@ -160,7 +161,7 @@ function initTabs() {
   document.addEventListener("keydown", e => {
     if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
     const num = parseInt(e.key, 10);
-    if (num >= 1 && num <= 8) {
+    if (num >= 1 && num <= TAB_ORDER.length) {
       switchTab(TAB_ORDER[num - 1]);
     }
   });
@@ -673,7 +674,43 @@ function renderStakeholderDetail(id) {
   `;
 }
 
+function renderDirectory(filter = "") {
+  const tbody = document.getElementById("directory-tbody");
+  if (!tbody) return;
+  const q = filter.trim().toLowerCase();
+  const rows = PROGRAM_DIRECTORY.filter(
+    r =>
+      !q ||
+      r.item.toLowerCase().includes(q) ||
+      r.primary.toLowerCase().includes(q) ||
+      r.secondary.toLowerCase().includes(q) ||
+      r.ask.toLowerCase().includes(q)
+  );
+  tbody.innerHTML = rows
+    .map(
+      r => `
+      <tr>
+        <td><strong>${r.item}</strong></td>
+        <td><span class="badge badge-blue">${r.primary}</span></td>
+        <td style="font-size:0.82rem; color:var(--text-muted);">${r.secondary}</td>
+        <td><span class="badge badge-amber">${r.when}</span></td>
+        <td style="font-size:0.84rem;">${r.ask}</td>
+      </tr>
+    `
+    )
+    .join("");
+}
+
 function initStakeholdersTab() {
+  const dirSearch = document.getElementById("directory-search");
+  if (dirSearch) {
+    dirSearch.addEventListener("input", e => {
+      renderDirectory(e.target.value);
+      awardXP("use_directory", 25, "Searched Who-to-Call Program Directory");
+    });
+  }
+  renderDirectory();
+
   const grid = document.getElementById("stakeholder-grid");
   grid.innerHTML = STAKEHOLDERS.map(
     (s, idx) => `
@@ -845,7 +882,53 @@ function initPlatformTab() {
 }
 
 /* ==========================================================================
-   TAB 8: Rapid-Fire Mock Interview & Panel Questions
+   TAB 8: Executive Tech & Jargon Translator
+   ========================================================================== */
+function renderJargonCards(filter = "") {
+  const grid = document.getElementById("jargon-grid");
+  if (!grid) return;
+  const q = filter.trim().toLowerCase();
+  const items = JARGON_CARDS.filter(
+    j =>
+      !q ||
+      j.term.toLowerCase().includes(q) ||
+      j.tag.toLowerCase().includes(q) ||
+      j.analogy.toLowerCase().includes(q) ||
+      j.whyPmCares.toLowerCase().includes(q) ||
+      j.whoToCall.toLowerCase().includes(q)
+  );
+
+  grid.innerHTML = items
+    .map(
+      j => `
+      <div class="jargon-card">
+        <div class="jargon-head">
+          <div class="jargon-name">${j.term}</div>
+          <span class="badge badge-blue">${j.tag}</span>
+        </div>
+        <div class="jargon-analogy">${j.analogy}</div>
+        <div class="jargon-meta-row"><strong>💼 Why a PM Cares:</strong> ${j.whyPmCares}</div>
+        <div class="jargon-meta-row"><strong>📞 Who to Talk To:</strong> <span class="badge badge-violet">${j.whoToCall}</span></div>
+        <div class="jargon-ask"><strong>🎤 Smart Question to Ask in the Meeting:</strong><br/>${j.ask}</div>
+      </div>
+    `
+    )
+    .join("");
+}
+
+function initTranslatorTab() {
+  const search = document.getElementById("jargon-search");
+  if (search) {
+    search.addEventListener("input", e => {
+      renderJargonCards(e.target.value);
+      awardXP("use_translator", 30, "Used Executive Tech Translator");
+    });
+  }
+  renderJargonCards();
+}
+
+/* ==========================================================================
+   TAB 9: Rapid-Fire Mock Interview & Panel Questions
    ========================================================================== */
 function updateQuizScoreUI() {
   const answered = Object.keys(state.quizAnswers).length;
@@ -951,6 +1034,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initStakeholdersTab();
   initCrisisTab();
   initPlatformTab();
+  initTranslatorTab();
   initInterviewTab();
   initTabs();
   updateHUD();
